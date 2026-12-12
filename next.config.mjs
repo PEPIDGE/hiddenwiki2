@@ -29,6 +29,8 @@ const nextConfig = {
     unoptimized: true,
   },
   poweredByHeader: false,
+  // keep the dev-only Next badge off the sidebar's logout button
+  devIndicators: { position: 'bottom-right' },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },

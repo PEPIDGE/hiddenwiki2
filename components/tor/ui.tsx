@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
-import { GlitchText } from "@/components/tor/glitch-text"
+import { ArrowRight } from "lucide-react"
 import s from "./ui.module.css"
 
 export function PageHeader({
@@ -9,25 +9,22 @@ export function PageHeader({
   kicker,
   intro,
   aside,
-  intensity = "low",
 }: {
   title: string
   accent?: string
+  /** Plain-text kickers ("SITE // PAGE") are decorative and not shown; JSX kickers carry content and are. */
   kicker?: ReactNode
   intro?: ReactNode
   aside?: ReactNode
+  /** Kept for compatibility with existing pages; the title no longer glitches. */
   intensity?: "low" | "medium" | "high"
 }) {
+  const showKicker = kicker != null && typeof kicker !== "string"
   return (
     <header className={s.header} style={{ "--accent": accent } as CSSProperties}>
-      {kicker && (
-        <div className={s.kicker}>
-          <span className={s.blip} />
-          {kicker}
-        </div>
-      )}
+      {showKicker && <div className={s.kicker}>{kicker}</div>}
       <div className={s.titleRow}>
-        <GlitchText text={title} as="h1" intensity={intensity} className={s.title} />
+        <h1 className={s.title}>{title}</h1>
         {aside && <div className={s.aside}>{aside}</div>}
       </div>
       {intro && <div className={s.intro}>{intro}</div>}
@@ -37,18 +34,17 @@ export function PageHeader({
 
 export function SectionTitle({
   title,
-  index,
   meta,
   accent = "#00FF41",
 }: {
   title: string
+  /** Kept for compatibility; section numbers are no longer shown. */
   index?: string
   meta?: ReactNode
   accent?: string
 }) {
   return (
     <div className={s.section} style={{ "--accent": accent } as CSSProperties}>
-      {index && <span className={s.sectionIdx}>{index}</span>}
       <h2 className={s.sectionTitle}>{title}</h2>
       <span className={s.sectionRule} />
       {meta && <span className={s.sectionMeta}>{meta}</span>}
@@ -78,7 +74,7 @@ export function ProgressPips({
         <b>
           {done}/{total}
         </b>{" "}
-        {label}
+        {label?.toLowerCase()}
       </span>
     </div>
   )
@@ -112,18 +108,14 @@ export function PortalGrid({
 }) {
   return (
     <div className={s.portals} style={{ "--accent": accent } as CSSProperties}>
-      {items.map((item, i) => (
+      {items.map((item) => (
         <Link key={item.href} href={item.href} className={s.portal}>
           <div className={s.portalTop}>
-            <span className={s.portalIdx}>{String(i + 1).padStart(2, "0")}</span>
+            <span className={s.portalLabel}>{item.label}</span>
             {item.meta && <span className={s.portalMeta}>{item.meta}</span>}
           </div>
-          <div className={s.portalLabel}>{item.label}</div>
           {item.desc && <div className={s.portalDesc}>{item.desc}</div>}
-          <div className={s.portalFoot}>
-            <span>{item.href.split("/").slice(-1)[0]}</span>
-            <i>→</i>
-          </div>
+          <ArrowRight size={18} className={s.portalArrow} />
         </Link>
       ))}
     </div>

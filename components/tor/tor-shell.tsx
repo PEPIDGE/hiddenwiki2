@@ -1,17 +1,18 @@
 "use client"
 
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { motion, AnimatePresence } from "framer-motion"
-import { TorNav } from "@/components/tor/tor-nav"
-import { TorTopBar } from "@/components/tor/tor-top-bar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ROUTES_CONFIG, addVisitedRoute } from "@/lib/game-state"
+import { TorNav } from "@/components/tor/tor-nav"
+import { TorTopBar } from "@/components/tor/tor-top-bar"
+import { ROUTES_CONFIG, addVisitedRoute, getGameState } from "@/lib/game-state"
 import { usePlayer } from "@/lib/hc/client"
-import s from "./shell.module.css"
 import { PageIdentity, MarketNotifications } from "@/components/blackmarket/integration"
 import { SourceInspector } from "@/components/tor/source-inspector"
+import { pageName } from "@/components/tor/site-meta"
+import s from "./shell.module.css"
 
 interface TorShellProps {
   children: ReactNode
@@ -19,41 +20,62 @@ interface TorShellProps {
   siteColor?: string
 }
 
-const PAGE_VARIANTS = {
-  initial: { opacity: 0, y: 12, filter: "blur(2px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: { opacity: 0, y: -8, filter: "blur(1px)" },
-}
-
-const CursorTrail = dynamic(
-  () => import("@/components/tor/cursor-trail").then((mod) => mod.CursorTrail),
-  { ssr: false }
-)
+// Wide screens dock the panels next to the page; narrow screens open them as drawers.
+const NAV_DOCK_QUERY = "(min-width: 1024px)"
+const EVIDENCE_DOCK_QUERY = "(min-width: 1280px)"
 
 const EvidenceBoard = dynamic(
   () => import("@/components/tor/evidence-board").then((mod) => mod.EvidenceBoard),
-  {
-    ssr: false,
-    loading: () => (
-      <aside
-        style={{
-          width: 244,
-          background: "var(--panel-bg)",
-          borderLeft: "1px solid var(--panel-border)",
-          height: "100%",
-        }}
-      />
-    ),
-  }
+  { ssr: false, loading: () => <div className={s.evidencePlaceholder} /> }
 )
 
-export function TorShell({ children, currentSite, siteColor = "#00FF41" }: TorShellProps) {
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(true)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const update = () => setMatches(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [query])
+  return matches
+}
+
+// A boolean preference kept in localStorage (panel open/closed on desktop).
+function useStoredFlag(key: string, fallback: boolean): [boolean, (value: boolean) => void] {
+  const [value, setValue] = useState(fallback)
+  useEffect(() => {
+    const stored = window.localStorage.getItem(key)
+    if (stored === "1" || stored === "0") setValue(stored === "1")
+  }, [key])
+  const set = useCallback(
+    (next: boolean) => {
+      setValue(next)
+      try {
+        window.localStorage.setItem(key, next ? "1" : "0")
+      } catch {}
+    },
+    [key]
+  )
+  return [value, set]
+}
+
+export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
   const pathname = usePathname()
-  const [navOpen, setNavOpen] = useState(false)
-  const [evidenceOpen, setEvidenceOpen] = useState(false)
   const mainRef = useRef<HTMLElement>(null)
   const section = ROUTES_CONFIG.find((r) => pathname?.startsWith(r.path))
   const { ready } = usePlayer()
+
+  const navCanDock = useMedia(NAV_DOCK_QUERY)
+  const evidenceCanDock = useMedia(EVIDENCE_DOCK_QUERY)
+  const [navDocked, setNavDocked] = useStoredFlag("hw:nav-open", true)
+  const [evidenceDocked, setEvidenceDocked] = useStoredFlag("hw:evidence-open", true)
+  const [drawer, setDrawer] = useState<"nav" | "evidence" | null>(null)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [clueCount, setClueCount] = useState(0)
+
+  const navShown = navCanDock ? navDocked : drawer === "nav"
+  const evidenceShown = evidenceCanDock ? evidenceDocked : drawer === "evidence"
 
   // Register each visited route (stored with the player's progress)
   useEffect(() => {
@@ -61,98 +83,86 @@ export function TorShell({ children, currentSite, siteColor = "#00FF41" }: TorSh
   }, [pathname, ready])
 
   useEffect(() => {
-    setNavOpen(false)
-    setEvidenceOpen(false)
+    setDrawer(null)
   }, [pathname])
+
+  useEffect(() => {
+    const read = () => setClueCount(getGameState().clues.length)
+    read()
+    const interval = setInterval(read, 1500)
+    return () => clearInterval(interval)
+  }, [])
+
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawer(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [drawer])
+
+  const toggleNav = () => {
+    if (navCanDock) setNavDocked(!navDocked)
+    else setDrawer((d) => (d === "nav" ? null : "nav"))
+  }
+  const toggleEvidence = () => {
+    if (evidenceCanDock) setEvidenceDocked(!evidenceDocked)
+    else setDrawer((d) => (d === "evidence" ? null : "evidence"))
+  }
+  const closeEvidence = () => {
+    if (evidenceCanDock) setEvidenceDocked(false)
+    else setDrawer(null)
+  }
+
+  const showTabs = section && section.id !== "blackmarket" && section.sublinks.length > 0
 
   return (
     <>
-      <CursorTrail />
       <MarketNotifications />
-
-      {/* Scanlines overlay */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          backgroundImage:
-            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.09) 2px, rgba(0,0,0,0.09) 4px)",
-          pointerEvents: "none",
-          zIndex: 9997,
-          animation: "flicker 10s infinite",
-        }}
-      />
-
-      {/* Noise grain */}
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          opacity: 0.03,
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-          pointerEvents: "none",
-          zIndex: 9996,
-        }}
-      />
-
-      {/* Slow scan line */}
-      <div
-        style={{
-          position: "fixed",
-          left: 0,
-          right: 0,
-          height: 1,
-          background: `linear-gradient(90deg, transparent, ${siteColor}18, transparent)`,
-          pointerEvents: "none",
-          zIndex: 9995,
-          animation: "scan-down 14s linear infinite",
-        }}
-      />
 
       <div className={s.shell} style={{ "--site": siteColor } as CSSProperties}>
         <TorTopBar
-          currentSite={currentSite}
-          siteColor={siteColor}
-          navOpen={navOpen}
-          evidenceOpen={evidenceOpen}
-          onToggleNav={() => {
-            setEvidenceOpen(false)
-            setNavOpen((o) => !o)
-          }}
-          onToggleEvidence={() => {
-            setNavOpen(false)
-            setEvidenceOpen((o) => !o)
-          }}
+          navShown={navShown}
+          evidenceShown={evidenceShown}
+          codeOpen={codeOpen}
+          clueCount={clueCount}
+          onToggleNav={toggleNav}
+          onToggleEvidence={toggleEvidence}
+          onToggleCode={() => setCodeOpen((o) => !o)}
         />
 
         <div className={s.body}>
-          <div className={s.navSlot} data-open={navOpen ? "" : undefined}>
+          <div
+            className={s.navSlot}
+            data-docked={navDocked ? "" : undefined}
+            data-drawer={drawer === "nav" ? "" : undefined}
+          >
             <TorNav />
           </div>
 
           <button
             type="button"
-            aria-label="Затвори менюто"
+            aria-label="Затвори панела"
             className={s.scrim}
-            data-show={navOpen || evidenceOpen ? "" : undefined}
-            onClick={() => {
-              setNavOpen(false)
-              setEvidenceOpen(false)
-            }}
+            data-show={drawer ? "" : undefined}
+            onClick={() => setDrawer(null)}
           />
 
           <main ref={mainRef} className={s.main}>
             <div className={s.mainScroll}>
-              <div className={s.siteLine} />
-              {section && section.id !== "blackmarket" && section.sublinks.length > 0 && (
+              {showTabs && (
                 <nav className={s.tabs} aria-label={section.label}>
-                  <span className={s.tabsLabel}>{section.label}</span>
                   {["", ...section.sublinks].map((sub) => {
                     const href = section.path + sub
                     return (
-                      <Link key={href} href={href} className={s.tab} data-active={pathname === href ? "" : undefined}>
-                        {sub || "/index"}
+                      <Link
+                        key={href}
+                        href={href}
+                        className={s.tab}
+                        data-active={pathname === href ? "" : undefined}
+                      >
+                        {pageName(sub)}
                       </Link>
                     )
                   })}
@@ -162,11 +172,10 @@ export function TorShell({ children, currentSite, siteColor = "#00FF41" }: TorSh
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={pathname}
-                  variants={PAGE_VARIANTS}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
                   className={s.page}
                   data-page-source-root
                 >
@@ -175,11 +184,15 @@ export function TorShell({ children, currentSite, siteColor = "#00FF41" }: TorSh
                 </motion.div>
               </AnimatePresence>
             </div>
-            <SourceInspector scopeRef={mainRef} />
+            {codeOpen && <SourceInspector scopeRef={mainRef} onClose={() => setCodeOpen(false)} />}
           </main>
 
-          <div className={s.evidenceSlot} data-open={evidenceOpen ? "" : undefined}>
-            <EvidenceBoard />
+          <div
+            className={s.evidenceSlot}
+            data-docked={evidenceDocked ? "" : undefined}
+            data-drawer={drawer === "evidence" ? "" : undefined}
+          >
+            <EvidenceBoard onClose={closeEvidence} />
           </div>
         </div>
       </div>

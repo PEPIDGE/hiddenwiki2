@@ -1,35 +1,38 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
-import { FolderSearch, Menu, X } from "lucide-react"
+import { ArrowLeft, CodeXml, FolderSearch, Menu, PanelLeftClose } from "lucide-react"
 import { HcBalance } from "@/components/hc/hc-balance"
-import s from "./shell.module.css"
 import { InboxBadge } from "@/components/blackmarket/integration"
+import { ROUTES_CONFIG } from "@/lib/game-state"
+import { siteName } from "@/components/tor/site-meta"
+import s from "./shell.module.css"
 
 interface TopBarProps {
-  currentSite?: string
-  siteColor?: string
-  navOpen?: boolean
-  evidenceOpen?: boolean
-  onToggleNav?: () => void
-  onToggleEvidence?: () => void
+  navShown: boolean
+  evidenceShown: boolean
+  codeOpen: boolean
+  clueCount: number
+  onToggleNav: () => void
+  onToggleEvidence: () => void
+  onToggleCode: () => void
 }
 
 const ROOT = "/hidden-wiki"
 
-export function TorTopBar({ currentSite, navOpen, evidenceOpen, onToggleNav, onToggleEvidence }: TopBarProps) {
-  const [time, setTime] = useState("")
+export function TorTopBar({
+  navShown,
+  evidenceShown,
+  codeOpen,
+  clueCount,
+  onToggleNav,
+  onToggleEvidence,
+  onToggleCode,
+}: TopBarProps) {
   const router = useRouter()
   const pathname = usePathname() ?? ""
-
-  useEffect(() => {
-    const updateTime = () => setTime(new Date().toTimeString().slice(0, 8))
-    updateTime()
-    const interval = setInterval(updateTime, 1000)
-    return () => clearInterval(interval)
-  }, [])
+  const site = ROUTES_CONFIG.find((r) => pathname.startsWith(r.path))
 
   // Hierarchical "up": first clear any query (e.g. open folder), then climb one
   // path segment at a time, never above the hub root.
@@ -39,74 +42,75 @@ export function TorTopBar({ currentSite, navOpen, evidenceOpen, onToggleNav, onT
       router.push(pathname)
       return
     }
-    if (atRoot) {
-      router.push(ROOT)
-      return
-    }
     const segments = pathname.split("/").filter(Boolean)
     segments.pop()
     const parent = "/" + segments.join("/")
     router.push(parent.startsWith(ROOT) ? parent : ROOT)
   }
 
-  const crumbs = pathname.replace(ROOT, "").split("/").filter(Boolean)
-
   return (
     <header className={s.topbar}>
       <button
         type="button"
-        className={`${s.iconBtn} ${s.menuBtn}`}
+        className={`${s.btn} ${s.menuBtn}`}
         onClick={onToggleNav}
-        data-active={navOpen ? "" : undefined}
-        aria-label="Меню"
+        aria-expanded={navShown}
+        data-active={navShown ? "" : undefined}
       >
-        {navOpen ? <X size={15} /> : <Menu size={15} />}
+        {navShown ? <PanelLeftClose size={18} /> : <Menu size={18} />}
+        <span className={s.btnLabel}>Меню</span>
       </button>
 
-      <button type="button" className={`${s.iconBtn} ${s.backButton}`} onClick={goUp} disabled={atRoot} title="Назад">
-        ‹ НАЗАД
-      </button>
+      {!atRoot && (
+        <button type="button" className={s.btn} onClick={goUp} aria-label="Назад">
+          <ArrowLeft size={17} />
+          <span className={s.btnLabel}>Назад</span>
+        </button>
+      )}
 
-      <Link href={ROOT} className={s.brand}>
-        HIDDEN WIKI
-        {currentSite && (
+      <nav className={s.crumbs} aria-label="Къде си">
+        <Link href={ROOT} className={s.crumbRoot} data-current={site ? undefined : ""}>
+          Hidden Wiki
+        </Link>
+        {site && (
           <>
-            <i>/</i>
-            <b>{currentSite.toUpperCase()}</b>
+            <span className={s.crumbSep}>/</span>
+            <Link href={site.path} className={s.crumbSite}>
+              {siteName(site.id, site.label)}
+            </Link>
           </>
         )}
-      </Link>
+      </nav>
 
-      <div className={s.crumb}>
-        hw://
-        {crumbs.map((c, i) => (
-          <span key={i}>
-            {i > 0 && "/"}
-            {c}
-          </span>
-        ))}
+      <div className={s.actions}>
+        <HcBalance />
+        <InboxBadge />
+
+        <button
+          type="button"
+          className={s.btn}
+          onClick={onToggleEvidence}
+          aria-expanded={evidenceShown}
+          data-active={evidenceShown ? "" : undefined}
+          title="Досието с уликите"
+        >
+          <FolderSearch size={17} />
+          <span className={s.btnLabel}>Улики</span>
+          {clueCount > 0 && <span className={s.count}>{clueCount}</span>}
+        </button>
+
+        <button
+          type="button"
+          className={s.btn}
+          onClick={onToggleCode}
+          aria-expanded={codeOpen}
+          data-active={codeOpen ? "" : undefined}
+          title="Кодът на страницата"
+        >
+          <CodeXml size={17} />
+          <span className={s.btnLabel}>Код</span>
+        </button>
       </div>
-
-      <div className={s.spacer} />
-
-      <HcBalance />
-      <InboxBadge />
-
-      <div className={s.clock} suppressHydrationWarning>
-        {time}
-      </div>
-
-      <div className={s.online}>ONLINE</div>
-
-      <button
-        type="button"
-        className={`${s.iconBtn} ${s.evidenceBtn}`}
-        onClick={onToggleEvidence}
-        data-active={evidenceOpen ? "" : undefined}
-        aria-label="Улики"
-      >
-        <FolderSearch size={14} />
-      </button>
     </header>
   )
 }

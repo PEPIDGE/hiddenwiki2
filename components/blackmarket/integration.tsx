@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { useMarket } from "@/lib/blackmarket/client";
 import { MARKET_ROOT } from "@/lib/blackmarket/catalog";
 import { addClue, getGameState, saveGameState } from "@/lib/game-state";
+import { Mail } from "lucide-react";
 import s from "./market.module.css";
+import shell from "@/components/tor/shell.module.css";
 
 export function PageIdentity() {
   const pathname = usePathname() ?? "";
@@ -17,7 +19,7 @@ export function PageIdentity() {
   if (!code) return null;
   return (
     <div className={s.pageCode}>
-      <span>PAGE CODE / ЛИЧЕН АРХИВ</span>
+      <span>Код на страницата</span>
       <button
         title="Копирай кода за Blackmarket"
         onClick={async () => {
@@ -31,7 +33,7 @@ export function PageIdentity() {
       >
         {copied ? "КОПИРАНО ✓" : code}
       </button>
-      <span>Изпрати на изпълнител в Blackmarket.</span>
+      <span>Изпрати го на изпълнител в Blackmarket.</span>
     </div>
   );
 }
@@ -72,11 +74,14 @@ export function InboxBadge() {
   ).length;
   return unlocked ? (
     <Link
-      className={s.inboxBadge}
+      className={shell.btn}
       href={`${MARKET_ROOT}/inbox`}
       aria-label={`Blackmarket поща: ${unread} непрочетени разговора`}
+      title="Blackmarket поща"
     >
-      BM / {unread ? `● ${unread}` : "ПОЩА"}
+      <Mail size={17} />
+      <span className={shell.btnLabel}>Поща</span>
+      {unread > 0 && <span className={shell.count} data-alert="">{unread}</span>}
     </Link>
   ) : null;
 }

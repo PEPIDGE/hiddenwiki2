@@ -566,24 +566,30 @@ a.card:hover {
   color: #838b72;
 }
 .pageCode {
-  margin: 36px auto 0;
+  margin: 48px auto 0;
   max-width: 1080px;
-  padding: 12px 0;
-  border-top: 1px solid #292e23;
+  padding: 16px 0 0;
+  border-top: 1px solid #222226;
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 9px;
-  color: #8d977c;
+  font-size: 12px;
+  color: #73737b;
 }
 .pageCode button {
-  background: #171d11;
-  border: 1px solid #37402c;
-  color: #ccd8b4;
-  padding: 7px 10px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #34343a;
+  border-radius: 8px;
+  background: #111113;
+  color: #ededef;
+  font-family: var(--font-mono);
+  font-size: 12px;
   cursor: pointer;
-  letter-spacing: 0.08em;
+}
+.pageCode button:hover {
+  background: #18181b;
 }
 .notification {
   position: fixed;
@@ -707,9 +713,6 @@ a.card:hover {
   .footer {
     flex-direction: column;
     gap: 4px;
-  }
-  .pageCode {
-    font-size: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

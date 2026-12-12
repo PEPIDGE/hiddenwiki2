@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { ChevronDown, ChevronRight, Copy, FileCode2, Folder, ShieldCheck } from "lucide-react"
+import { Copy, FileCode2, Folder, X } from "lucide-react"
 import { usePathname } from "next/navigation"
 import s from "./source-inspector.module.css"
 
@@ -16,6 +16,7 @@ type InspectorTab = "elements" | "sources"
 
 interface SourceInspectorProps {
   scopeRef: RefObject<HTMLElement | null>
+  onClose: () => void
 }
 
 interface ResourceEntry {
@@ -277,10 +278,9 @@ function isInsideInspector(target: Node): boolean {
   return Boolean(element?.closest("[data-source-inspector]"))
 }
 
-export function SourceInspector({ scopeRef }: SourceInspectorProps) {
+export function SourceInspector({ scopeRef, onClose }: SourceInspectorProps) {
   const pathname = usePathname() ?? "/"
   const [tab, setTab] = useState<InspectorTab>("elements")
-  const [open, setOpen] = useState(true)
   const [snapshot, setSnapshot] = useState<Snapshot>(EMPTY_SNAPSHOT)
   const [selectedFile, setSelectedFile] = useState("page-html")
   const [copied, setCopied] = useState(false)
@@ -401,47 +401,41 @@ export function SourceInspector({ scopeRef }: SourceInspectorProps) {
   }
 
   return (
-    <section className={s.inspector} data-source-inspector aria-label="Read-only page source inspector">
+    <section className={s.inspector} data-source-inspector aria-label="Кодът на страницата">
       <div className={s.header}>
-        <button type="button" className={s.collapse} onClick={() => setOpen((value) => !value)} aria-label={open ? "Свий source inspector" : "Отвори source inspector"}>
-          {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        <div className={s.tabs} role="tablist" aria-label="Изглед на кода">
+          <button type="button" role="tab" aria-selected={tab === "elements"} data-active={tab === "elements" ? "" : undefined} onClick={() => setTab("elements")}>
+            Elements
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "sources"} data-active={tab === "sources" ? "" : undefined} onClick={() => setTab("sources")}>
+            Sources
+          </button>
+        </div>
+
+        {snapshot.error && <div className={s.status}>Safe mode</div>}
+        <button type="button" className={s.copy} onClick={() => void copySource()}>
+          <Copy size={14} />
+          <span>{copied ? "Копирано" : "Копирай"}</span>
         </button>
-
-        <div className={s.tabs} role="tablist" aria-label="Source inspector tabs">
-          <button type="button" role="tab" aria-selected={tab === "elements"} data-active={tab === "elements" ? "" : undefined} onClick={() => { setTab("elements"); setOpen(true) }}>
-            ELEMENTS
-          </button>
-          <button type="button" role="tab" aria-selected={tab === "sources"} data-active={tab === "sources" ? "" : undefined} onClick={() => { setTab("sources"); setOpen(true) }}>
-            SOURCES
-          </button>
-        </div>
-
-        <div className={s.status} data-error={snapshot.error ? "" : undefined}>
-          <ShieldCheck size={12} />
-          {snapshot.error ? "SAFE MODE" : "LIVE · READ ONLY"}
-        </div>
-        <span className={s.route}>{pathname}</span>
-        <button type="button" className={s.copy} onClick={() => void copySource()} disabled={!open}>
-          <Copy size={12} /> {copied ? "COPIED" : "COPY"}
+        <button type="button" className={s.close} onClick={onClose} aria-label="Затвори кода">
+          <X size={17} />
         </button>
       </div>
 
-      {open && (
         <div className={s.body} role="tabpanel">
           {tab === "elements" ? (
             <div className={s.elementsPane}>
-              <div className={s.toolbar}>
-                <span>{snapshot.elements.toLocaleString("en-US")} ELEMENTS</span>
-                <span>{byteLength(snapshot.html).toLocaleString("en-US")} BYTES</span>
-                <span>HTML · SCRIPT-FREE</span>
-                {snapshot.truncated && <b>SAFE LIMIT APPLIED</b>}
-              </div>
+              {snapshot.truncated && (
+                <div className={s.toolbar}>
+                  <b>Страницата е голяма: показана е само част от кода.</b>
+                </div>
+              )}
               <pre className={s.code} tabIndex={0}><code>{snapshot.html}</code></pre>
             </div>
           ) : (
             <div className={s.sourcesPane}>
               <aside className={s.fileTree} aria-label="Generated source files">
-                <div className={s.treeRoot}><Folder size={13} /> HIDDEN-WIKI</div>
+                <div className={s.treeRoot}><Folder size={14} /> hidden-wiki</div>
                 {files.map((file) => (
                   <button
                     type="button"
@@ -458,14 +452,13 @@ export function SourceInspector({ scopeRef }: SourceInspectorProps) {
               <div className={s.fileViewer}>
                 <div className={s.fileBar}>
                   <span>{activeFile.path}</span>
-                  <b>{activeFile.language} · VIRTUAL</b>
+                  <b>{activeFile.language}</b>
                 </div>
                 <pre className={s.code} tabIndex={0}><code>{activeFile.content}</code></pre>
               </div>
             </div>
           )}
         </div>
-      )}
     </section>
   )
 }

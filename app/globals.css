@@ -39,6 +39,17 @@
   --panel-border: #222222;
   --scanline-opacity: 0.04;
 
+  /* Neutral UI greys (shell, panels). Colour is kept for state only. */
+  --chrome: #0b0b0c;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --surface-3: #26262b;
+  --line: #222226;
+  --line-strong: #34343a;
+  --text: #ededef;
+  --text-2: #a6a6ad;
+  --text-3: #73737b;
+
   --font-mono: var(--font-martian), ui-monospace, 'Consolas', monospace;
   --font-sans: var(--font-martian), ui-monospace, 'Consolas', monospace;
   --font-display: var(--font-tektur), var(--font-martian), sans-serif;
@@ -85,9 +96,9 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-mono);
-    font-feature-settings: "zero", "calt";
+    /* locl off: the Bulgarian letterforms (и→u, т→m, д→g) read as Latin next to the Latin site names */
+    font-feature-settings: "zero", "calt", "locl" 0;
     overflow-x: hidden;
-    cursor: none;
   }
 
   h1, h2, h3 {
@@ -95,9 +106,11 @@
     font-stretch: 112%;
   }
 
-  /* All clickable elements keep none cursor — custom dot handles it */
-  a, button, [role="button"], [role="checkbox"], input, textarea, select {
-    cursor: none !important;
+  a, button, [role="button"], [role="checkbox"], select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
   }
 
   /* Boost base text legibility */
@@ -125,20 +138,22 @@
   small { color: #b0b0b0; }
 
   ::-webkit-scrollbar {
-    width: 3px;
-    background: #030303;
+    width: 8px;
+    height: 8px;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #181818;
-    border: none;
+    background: #26262b;
+    border: 2px solid var(--background);
+    border-radius: 8px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #00FF41;
+    background: #3a3a41;
   }
 
   ::selection {
-    background: #00FF41;
-    color: #030303;
+    background: #3a3a41;
+    color: #ffffff;
   }
 }
 
