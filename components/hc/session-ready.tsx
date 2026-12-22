@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { PageLoader } from "@/components/tor/page-loader"
 import { usePlayer } from "@/lib/hc/client"
 
 // proxy.ts already guarantees a valid session. This only holds the page
@@ -9,15 +10,7 @@ import { usePlayer } from "@/lib/hc/client"
 export function SessionReady({ children }: { children: ReactNode }) {
   const { ready } = usePlayer()
 
-  if (!ready) {
-    return (
-      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ fontFamily: "var(--font-mono)", color: "#00FF41", fontSize: 12, letterSpacing: "0.2em" }}>
-          УСТАНОВЯВАНЕ НА ВРЪЗКА…
-        </span>
-      </div>
-    )
-  }
+  if (!ready) return <PageLoader label="Установяване на връзка" />
 
   return <>{children}</>
 }

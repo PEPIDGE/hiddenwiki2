@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useMarket } from "@/lib/blackmarket/client";
 import { MARKET_ROOT } from "@/lib/blackmarket/catalog";
 import { addClue, getGameState, saveGameState } from "@/lib/game-state";
-import { Mail } from "lucide-react";
+import { Check, Copy, Mail } from "lucide-react";
 import s from "./market.module.css";
 import shell from "@/components/tor/shell.module.css";
 
@@ -26,6 +26,7 @@ export function PageIdentity() {
           try {
             await navigator.clipboard.writeText(code);
             setCopied(true);
+            window.setTimeout(() => setCopied(false), 1800);
           } catch {
             setCopied(false);
           }

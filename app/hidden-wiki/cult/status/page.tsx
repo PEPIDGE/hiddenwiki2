@@ -1,11 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { getGameState } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, useGameState } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const LEVELS = [
   { id: "LVL-1", name: "ПОСВЕТЕН", count: 12, description: "Новоприетите. Нямат достъп до routing или токени." },
@@ -20,14 +19,8 @@ const PROGRESS_ITEMS = [
 ]
 
 export default function CultStatusPage() {
-  const [clueSavedIds, setClueSavedIds] = useState<string[]>([])
-  const [progress, setProgress] = useState(0)
-
-  useEffect(() => {
-    const gs = getGameState()
-    setClueSavedIds(gs.clues.map((c) => c.id))
-    setProgress(gs.progress)
-  }, [])
+  const clueSavedIds = useSavedClueIds()
+  const { progress } = useGameState()
 
   const cultClues = clueSavedIds.filter((id) => id.startsWith("cult-"))
 

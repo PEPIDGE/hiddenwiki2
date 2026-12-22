@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
+import records from "@/components/tor/records.module.css"
 
-const ACCENT = "#FFB000"
+const ACCENT = PALETTE.amber
 
 const VEHICLES = [
   { id: "V-001", brand: "Audi", model: "A3", year: 2005, color: "Черен", reg: "СА ○○○○ ХВ", phone: "+359 88 *** 1221", note: "Продава се срочно. Кожен салон.", city: "София", status: "AVAILABLE", match: true },
@@ -29,7 +30,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function LeaksVehiclesPage() {
   const [captchaPassed, setCaptchaPassed] = useState(false)
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [filterMatch, setFilterMatch] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [puzzleStep, setPuzzleStep] = useState(0)
@@ -100,11 +101,6 @@ export default function LeaksVehiclesPage() {
     }
   }
 
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
-
-
 
   const handleSave = (v: typeof VEHICLES[number], field: string, text: string) => {
     const id = `vehicles-${v.id}-${field}`
@@ -116,7 +112,6 @@ export default function LeaksVehiclesPage() {
       confidence: v.match ? 4 : 2, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const displayed = filterMatch ? VEHICLES.filter((v) => v.match) : VEHICLES
@@ -150,8 +145,8 @@ export default function LeaksVehiclesPage() {
             {/* Progress */}
             <div style={{ marginBottom: 22 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#a8a8a8", letterSpacing: "0.08em" }}>ВЪПРОС {puzzleStep + 1} / {PUZZLE_QUESTIONS.length}</span>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: puzzleAttempts > 0 ? "#FF0033" : "#00FF41", letterSpacing: "0.08em", fontWeight: 700 }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#a8a8a8", letterSpacing: "0.08em" }}>ВЪПРОС {puzzleStep + 1} / {PUZZLE_QUESTIONS.length}</span>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: puzzleAttempts > 0 ? "#FF0033" : "#00FF41", letterSpacing: "0.08em", fontWeight: 700 }}>
                   {puzzleAttempts > 0 ? `COP PATTERN: ${puzzleAttempts}×` : "CLEAN"}
                 </span>
               </div>
@@ -244,8 +239,8 @@ export default function LeaksVehiclesPage() {
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: selectedV ? "1fr 320px" : "1fr", gap: 16, transition: "grid-template-columns 0.2s" }}>
-        <div style={{ overflow: "auto", border: "1px solid #161616" }}>
+      <div className={records.split}>
+        <div className={records.tableWrap}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${ACCENT}33`, background: "#0a0a06" }}>
@@ -262,23 +257,23 @@ export default function LeaksVehiclesPage() {
                   <tr key={v.id} onClick={() => setSelected(isSelected ? null : v.id)}
                     style={{ borderBottom: "1px solid #161616", cursor: "pointer", background: isSelected ? `${ACCENT}12` : v.match ? `${ACCENT}0a` : "transparent", transition: "background 0.1s" }}>
                     <td style={{ padding: "11px 12px" }}>
-                      <span style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: v.match ? ACCENT : "#e0e0e0", fontWeight: v.match ? 700 : 400 }}>
+                      <button type="button" className={records.open} aria-expanded={isSelected} style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: v.match ? ACCENT : "#e0e0e0", fontWeight: v.match ? 700 : 400 }}>
                         {v.brand} {v.model}
-                      </span>
-                      {v.match && <span style={{ marginLeft: 7, fontSize: 10, color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "1px 6px", letterSpacing: "0.06em" }}>MATCH</span>}
+                      </button>
+                      {v.match && <span style={{ marginLeft: 7, fontSize: 11, color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "1px 6px", letterSpacing: "0.06em" }}>MATCH</span>}
                     </td>
                     <td style={{ padding: "11px 12px", fontSize: 12, color: "#d0d0d0", fontFamily: "var(--font-mono)" }}>{v.year}</td>
                     <td style={{ padding: "11px 12px", fontSize: 12, color: "#d0d0d0", fontFamily: "var(--font-mono)" }}>{v.color}</td>
                     <td style={{ padding: "11px 12px", fontSize: 12, color: "#c0c0c0", fontFamily: "var(--font-mono)" }}>{v.reg}</td>
                     <td style={{ padding: "11px 12px", fontSize: 12, color: isRepeatPhone ? ACCENT : "#c0c0c0", fontFamily: "var(--font-mono)", fontWeight: isRepeatPhone ? 700 : 400 }}>
-                      {v.phone}{isRepeatPhone && <span style={{ marginLeft: 5, fontSize: 10, color: ACCENT }}>×REP</span>}
+                      {v.phone}{isRepeatPhone && <span style={{ marginLeft: 5, fontSize: 11, color: ACCENT }}>×REP</span>}
                     </td>
                     <td style={{ padding: "11px 12px" }}>
                       <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: STATUS_COLORS[v.status], fontWeight: 700 }}>{v.status}</span>
                     </td>
                     <td style={{ padding: "11px 12px" }}>
                       <button onClick={(e) => { e.stopPropagation(); handleSave(v, "row", `${v.brand} ${v.model} ${v.year} ${v.color} — ${v.reg} — ${v.phone}`) }}
-                        style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", letterSpacing: "0.06em", background: savedClues.includes(`vehicles-${v.id}-row`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`vehicles-${v.id}-row`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`vehicles-${v.id}-row`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
+                        style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", letterSpacing: "0.06em", background: savedClues.includes(`vehicles-${v.id}-row`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`vehicles-${v.id}-row`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`vehicles-${v.id}-row`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
                         {savedClues.includes(`vehicles-${v.id}-row`) ? "✓" : "SAVE"}
                       </button>
                     </td>
@@ -292,11 +287,10 @@ export default function LeaksVehiclesPage() {
         {/* Detail panel — only when a row is selected */}
         {selectedV && (
           <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} key={selectedV.id}
-            style={{ background: "#0a0a0a", border: `1px solid ${ACCENT}33`, padding: 16, height: "fit-content", position: "sticky", top: 0 }}>
+            className={records.detail}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>VEHICLE DETAIL</span>
-              <button onClick={() => setSelected(null)} aria-label="Затвори"
-                style={{ background: "none", border: "none", color: "#888", cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>VEHICLE DETAIL</span>
+              <button onClick={() => setSelected(null)} aria-label="Затвори">×</button>
             </div>
             <div style={{ fontSize: 18, fontFamily: "var(--font-mono)", color: selectedV.match ? ACCENT : "#f0f0f0", fontWeight: 700, marginBottom: 16 }}>
               {selectedV.brand} {selectedV.model} {selectedV.year}
@@ -310,7 +304,7 @@ export default function LeaksVehiclesPage() {
               { label: "СТАТУС", value: selectedV.status, color: STATUS_COLORS[selectedV.status] },
             ].map((row) => (
               <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 9, paddingBottom: 9, borderBottom: "1px solid #161616" }}>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{row.label}</span>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{row.label}</span>
                 <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: row.color ?? "#dcdcdc", textAlign: "right" }}>{row.value}</span>
               </div>
             ))}

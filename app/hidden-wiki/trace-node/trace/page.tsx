@@ -1,11 +1,11 @@
-﻿"use client"
+"use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, CANON_ANCHORS } from "@/lib/game-state"
+import { PALETTE, useGameState, CANON_ANCHORS } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const TRACE_STEPS = [
   { id: "step-1", label: "RF-GATE scan", status: "complete", detail: "RED ROOM gate — token issued", node: "NODE-A" },
@@ -19,12 +19,7 @@ const TRACE_STEPS = [
 
 export default function TraceTracePage() {
   const [active, setActive] = useState<string | null>(null)
-  const [progress, setProgress] = useState(0)
-
-  useEffect(() => {
-    const gs = getGameState()
-    setProgress(gs.progress)
-  }, [])
+  const { progress } = useGameState()
 
   const complete = TRACE_STEPS.filter((s) => s.status === "complete").length
 
@@ -35,8 +30,8 @@ export default function TraceTracePage() {
       {/* Progress bar */}
       <div style={{ marginBottom: 24, padding: "14px 16px", border: "1px solid #141414", background: "#030303" }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#646464", letterSpacing: "0.18em" }}>TRACE PROGRESS</span>
-          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT }}>{complete}/{TRACE_STEPS.length} STEPS</span>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", letterSpacing: "0.18em" }}>TRACE PROGRESS</span>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT }}>{complete}/{TRACE_STEPS.length} STEPS</span>
         </div>
         <div style={{ height: 2, background: "#0e0e0e" }}>
           <motion.div
@@ -86,10 +81,10 @@ export default function TraceTracePage() {
 
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: step.status === "complete" ? "#ccc" : step.status === "pending" ? "#bbbbbb" : "#5e5e5e", letterSpacing: "0.06em", fontWeight: 600 }}>
+                  <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: step.status === "complete" ? "#ccc" : step.status === "pending" ? "#bbbbbb" : "#5e5e5e", letterSpacing: "0.06em", fontWeight: 600 }}>
                     {String(i + 1).padStart(2, "0")}. {step.label.toUpperCase()}
                   </span>
-                  <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: "#5a5a5a", letterSpacing: "0.15em" }}>
+                  <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", letterSpacing: "0.15em" }}>
                     {step.node}
                   </span>
                 </div>
@@ -102,7 +97,7 @@ export default function TraceTracePage() {
                       transition={{ duration: 0.15 }}
                       style={{ overflow: "hidden" }}
                     >
-                      <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#999999", marginTop: 6, lineHeight: 1.7 }}>
+                      <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#999999", marginTop: 6, lineHeight: 1.7 }}>
                         {step.detail}
                       </div>
                     </motion.div>
@@ -116,15 +111,15 @@ export default function TraceTracePage() {
 
       {/* Canon anchors */}
       <div style={{ marginTop: 20, padding: "16px", border: "1px solid #141414", background: "#020202" }}>
-        <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.2em", marginBottom: 12 }}>
+        <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.12em", marginBottom: 12 }}>
           CANON ANCHORS — 5/5 VERIFIED
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {CANON_ANCHORS.map((a) => (
             <div key={a.id} style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div style={{ width: 4, height: 4, background: `${ACCENT}60`, flexShrink: 0 }} />
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT, minWidth: 90 }}>{a.label}</span>
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#909090" }}>{a.description}</span>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, minWidth: 90 }}>{a.label}</span>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#909090" }}>{a.description}</span>
             </div>
           ))}
         </div>

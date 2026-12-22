@@ -2,11 +2,11 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState } from "@/lib/game-state"
+import { PALETTE, getGameState, saveGameState } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 import { useMarket } from "@/lib/blackmarket/client"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 const PROMPT = "analyst@hw:~$"
 
 const BOOT_LINES = [
@@ -36,7 +36,7 @@ export default function TerminalPage() {
   const [booting, setBooting] = useState(true)
   const [bootIdx, setBootIdx] = useState(0)
   const [loading, setLoading] = useState(false)
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const outputRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Boot sequence
@@ -54,12 +54,9 @@ export default function TerminalPage() {
   }, [booting, bootIdx])
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    const log = outputRef.current
+    if (log) log.scrollTop = log.scrollHeight
   }, [lines])
-
-  useEffect(() => {
-    if (!booting) inputRef.current?.focus()
-  }, [booting])
 
   const print = useCallback((newLines: Line[]) => {
     setLines((l) => [...l, ...newLines])
@@ -145,8 +142,8 @@ export default function TerminalPage() {
       case "input": return ACCENT
       case "success": return ACCENT
       case "error": return "#FF3333"
-      case "boot": return "#333333"
-      case "system": return "#444444"
+      case "boot": return "#9aa49c"
+      case "system": return "#9aa49c"
       default: return "#aaaaaa"
     }
   }
@@ -188,9 +185,9 @@ export default function TerminalPage() {
               border: "1px solid #1a1a1a",
               color: "#909090",
               fontFamily: "var(--font-mono)",
-              fontSize: 10,
+              fontSize: 11,
               letterSpacing: "0.12em",
-              padding: "4px 10px",
+              padding: "9px 14px",
               cursor: "pointer",
             }}
             onMouseEnter={(e) => { e.currentTarget.style.color = ACCENT; e.currentTarget.style.borderColor = `${ACCENT}40` }}
@@ -206,9 +203,9 @@ export default function TerminalPage() {
         onClick={() => inputRef.current?.focus()}
         style={{
           background: "#010101",
-          border: "1px solid #181818",
+          border: "1px solid var(--line-strong)",
           borderTop: `2px solid ${ACCENT}30`,
-          minHeight: 520,
+          height: "clamp(340px, 56vh, 580px)",
           display: "flex",
           flexDirection: "column",
           fontFamily: "var(--font-mono)",
@@ -218,15 +215,15 @@ export default function TerminalPage() {
         {/* Title bar */}
         <div style={{
           display: "flex", alignItems: "center", gap: 8,
-          padding: "7px 14px", background: "#030303",
-          borderBottom: "1px solid #0e0e0e",
+          padding: "7px 14px", background: "var(--surface)",
+          borderBottom: "1px solid var(--line)",
         }}>
           <div style={{ display: "flex", gap: 5 }}>
             <div style={{ width: 8, height: 8, background: "#1a0000", border: "1px solid #2a0000" }} />
             <div style={{ width: 8, height: 8, background: "#1a0800", border: "1px solid #2a1200" }} />
             <div style={{ width: 8, height: 8, background: "#001a00", border: `1px solid ${ACCENT}30` }} />
           </div>
-          <span style={{ fontSize: 10, color: "#6b6b6b", letterSpacing: "0.25em", flex: 1, textAlign: "center" }}>
+          <span style={{ fontSize: 11, color: "#9aa49c", letterSpacing: "0.12em", flex: 1, textAlign: "center" }}>
             TERMINAL — HIDDEN WIKI // MASTER SESSION
           </span>
           <motion.div
@@ -237,7 +234,7 @@ export default function TerminalPage() {
         </div>
 
         {/* Output */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", minHeight: 440 }}>
+        <div ref={outputRef} role="log" style={{ flex: 1, overflowY: "auto", overflowWrap: "anywhere", padding: "12px 16px", minHeight: 0 }}>
           <AnimatePresence initial={false}>
             {lines.map((line, i) => (
               <motion.div
@@ -246,7 +243,7 @@ export default function TerminalPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.08 }}
                 style={{
-                  fontSize: 11,
+                  fontSize: 13,
                   lineHeight: 1.75,
                   color: lineColor(line.type),
                   fontFamily: "var(--font-mono)",
@@ -262,17 +259,16 @@ export default function TerminalPage() {
               </motion.div>
             ))}
           </AnimatePresence>
-          <div ref={bottomRef} />
         </div>
 
         {/* Input row */}
         {!booting && (
           <div style={{
             display: "flex", alignItems: "center", gap: 10,
-            padding: "10px 16px", borderTop: "1px solid #0e0e0e",
+            padding: "10px 16px", borderTop: "1px solid var(--line)",
             background: "#020202",
           }}>
-            <span style={{ fontSize: 11, color: `${ACCENT}80`, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: 13, color: ACCENT, fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
               {PROMPT}
             </span>
             <input
@@ -281,13 +277,14 @@ export default function TerminalPage() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={loading}
-              autoComplete="off"
+              placeholder="help"
+            autoComplete="off"
               spellCheck={false}
-              autoFocus
+              aria-label="Команда"
               style={{
-                flex: 1, background: "transparent", border: "none",
+                minWidth: 0, flex: 1, background: "transparent", border: "none",
                 outline: "none", color: ACCENT,
-                fontFamily: "var(--font-mono)", fontSize: 11,
+                fontFamily: "var(--font-mono)", fontSize: 13,
                 letterSpacing: "0.06em", caretColor: ACCENT,
                 opacity: loading ? 0.4 : 1,
               }}
@@ -306,7 +303,7 @@ export default function TerminalPage() {
       {/* Legend */}
       <div style={{
         display: "flex", gap: 20, marginTop: 12, padding: "8px 0",
-        borderTop: "1px solid #0e0e0e",
+        borderTop: "1px solid var(--line)",
       }}>
         {[
           { color: ACCENT, label: "SUCCESS / INPUT" },
@@ -315,7 +312,7 @@ export default function TerminalPage() {
         ].map(({ color, label }) => (
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div style={{ width: 6, height: 6, background: color }} />
-            <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#646464", letterSpacing: "0.1em" }}>
+            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9aa49c", letterSpacing: "0.1em" }}>
               {label}
             </span>
           </div>

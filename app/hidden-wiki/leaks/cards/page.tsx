@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
+import records from "@/components/tor/records.module.css"
 
-const ACCENT = "#FFB000"
+const ACCENT = PALETTE.amber
 
 const CARDS = [
   { id: "C-0001", holder: "А. Петров", bank: "DSK", last4: "4421", currency: "EUR", status: "ACTIVE", history: [
@@ -103,13 +104,9 @@ const CARDS = [
 const STATUS_COLORS: Record<string, string> = { ACTIVE: "#00FF41", BLOCKED: "#FF0033" }
 
 export default function LeaksCardsPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [selected, setSelected] = useState<typeof CARDS[number] | null>(null)
   const [search, setSearch] = useState("")
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (card: typeof CARDS[number], field: string, text: string, confidence = 2) => {
     const id = `cards-${card.id}-${field}`
@@ -121,7 +118,6 @@ export default function LeaksCardsPage() {
       confidence, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const filtered = search
@@ -138,13 +134,14 @@ export default function LeaksCardsPage() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: selected ? "1fr 380px" : "1fr", gap: 16, transition: "grid-template-columns 0.2s" }}>
+      <div className={records.split}>
         <div>
           <input value={search} onChange={(e) => setSearch(e.target.value)}
+            aria-label="Търси по притежател, банка или последни 4 цифри"
             placeholder="Търси по притежател, банка или последни 4 цифри..."
             style={{ width: "100%", padding: "10px 14px", background: "#0d0d0d", border: "1px solid #2a2a2a", color: "#e8e8e8", fontSize: 13, fontFamily: "var(--font-mono)", marginBottom: 12, outline: "none" }} />
 
-          <div style={{ border: "1px solid #161616" }}>
+          <div className={records.tableWrap}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${ACCENT}33`, background: "#0a0a06" }}>
@@ -160,9 +157,9 @@ export default function LeaksCardsPage() {
                     <tr key={card.id} onClick={() => setSelected(isSelected ? null : card)}
                       style={{ borderBottom: "1px solid #161616", cursor: "pointer", background: isSelected ? `${ACCENT}12` : "transparent" }}>
                       <td style={{ padding: "11px 12px" }}>
-                        <span style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: "#e8e8e8" }}>
+                        <button type="button" className={records.open} aria-expanded={isSelected} style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: "#e8e8e8" }}>
                           {card.holder}
-                        </span>
+                        </button>
                       </td>
                       <td style={{ padding: "11px 12px", fontSize: 12, color: "#c4c4c4", fontFamily: "var(--font-mono)" }}>{card.bank}</td>
                       <td style={{ padding: "11px 12px", fontSize: 12, color: "#c0c0c0", fontFamily: "var(--font-mono)" }}>**** {card.last4}</td>
@@ -172,7 +169,7 @@ export default function LeaksCardsPage() {
                       </td>
                       <td style={{ padding: "11px 12px" }}>
                         <button onClick={(e) => { e.stopPropagation(); handleSave(card, "holder", `${card.holder} — ${card.bank} **** ${card.last4}`, 2) }}
-                          style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", letterSpacing: "0.06em", background: savedClues.includes(`cards-${card.id}-holder`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`cards-${card.id}-holder`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`cards-${card.id}-holder`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
+                          style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", letterSpacing: "0.06em", background: savedClues.includes(`cards-${card.id}-holder`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`cards-${card.id}-holder`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`cards-${card.id}-holder`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
                           {savedClues.includes(`cards-${card.id}-holder`) ? "✓" : "SAVE"}
                         </button>
                       </td>
@@ -187,11 +184,10 @@ export default function LeaksCardsPage() {
         {/* Detail panel — only when a card is selected */}
         {selected && (
           <motion.div key={selected.id} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }}
-            style={{ background: "#0a0a0a", border: `1px solid ${ACCENT}33`, padding: 16, height: "fit-content", position: "sticky", top: 0 }}>
+            className={records.detail}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>CARD DETAIL</span>
-              <button onClick={() => setSelected(null)} aria-label="Затвори"
-                style={{ background: "none", border: "none", color: "#888", cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>CARD DETAIL</span>
+              <button onClick={() => setSelected(null)} aria-label="Затвори">×</button>
             </div>
             <div style={{ fontSize: 17, fontFamily: "var(--font-mono)", color: "#f0f0f0", fontWeight: 700, marginBottom: 5 }}>{selected.holder}</div>
             <div style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "#b0b0b0", marginBottom: 16 }}>{selected.bank} · **** {selected.last4} · {selected.currency}</div>

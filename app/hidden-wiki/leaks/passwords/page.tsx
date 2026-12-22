@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 import { PasswordTool } from "@/components/blackmarket/integration"
 
-const ACCENT = "#FFB000"
+const ACCENT = PALETTE.amber
 
 // GothGirl / joko1132 is the key entry — password recently changed
 const PASSWORDS = [
@@ -34,13 +34,9 @@ const ROLE_COLORS: Record<string, string> = {
 }
 
 export default function LeaksPasswordsPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [revealed, setRevealed] = useState<string[]>([])
   const [search, setSearch] = useState("")
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (pw: typeof PASSWORDS[number], field: string, text: string, confidence = 3) => {
     const id = `passwords-${pw.id}-${field}`
@@ -52,7 +48,6 @@ export default function LeaksPasswordsPage() {
       confidence, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const filtered = search
@@ -88,17 +83,17 @@ export default function LeaksPasswordsPage() {
               <div style={{ flex: 1, minWidth: 130 }}>
                 <div style={{ fontSize: 14, fontFamily: "var(--font-mono)", color: "#f0f0f0", fontWeight: 700, marginBottom: 4 }}>
                   {pw.username}
-                  {pw.changed && <span style={{ marginLeft: 8, fontSize: 10, color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "1px 6px", letterSpacing: "0.08em" }}>CHANGED</span>}
+                  {pw.changed && <span style={{ marginLeft: 8, fontSize: 11, color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "1px 6px", letterSpacing: "0.08em" }}>CHANGED</span>}
                 </div>
                 <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#a8a8a8" }}>{pw.email}</div>
               </div>
               <div style={{ flex: 1, minWidth: 100 }}>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ROLE_COLORS[pw.role], border: `1px solid ${ROLE_COLORS[pw.role]}55`, padding: "3px 9px", letterSpacing: "0.06em", fontWeight: 700 }}>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ROLE_COLORS[pw.role], border: `1px solid ${ROLE_COLORS[pw.role]}55`, padding: "3px 9px", letterSpacing: "0.06em", fontWeight: 700 }}>
                   {pw.role}
                 </span>
               </div>
               <div style={{ flex: 1, minWidth: 150 }}>
-                <span style={{ fontSize: 10, color: "#8a8a8a", fontFamily: "var(--font-mono)", marginRight: 7 }}>PASS:</span>
+                <span style={{ fontSize: 11, color: "#8a8a8a", fontFamily: "var(--font-mono)", marginRight: 7 }}>PASS:</span>
                 {isRevealed ? (
                   <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                     style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: pw.changed ? ACCENT : "#e0e0e0", letterSpacing: "0.05em", fontWeight: 600 }}>
@@ -110,15 +105,15 @@ export default function LeaksPasswordsPage() {
               </div>
               <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                 <button onClick={() => setRevealed((r) => isRevealed ? r.filter((x) => x !== pw.id) : [...r, pw.id])}
-                  style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", background: "#111", color: "#cccccc", border: "1px solid #333", cursor: "pointer", letterSpacing: "0.06em" }}>
+                  style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", background: "#111", color: "#cccccc", border: "1px solid #333", cursor: "pointer", letterSpacing: "0.06em" }}>
                   {isRevealed ? "СКРИЙ" : "ПОКАЖИ"}
                 </button>
                 <button onClick={() => handleSave(pw, "credentials", `${pw.username} / ${pw.password} — ${pw.email} [${pw.role}]${pw.changed ? " ⚠ PASSWORD CHANGED" : ""}`, pw.changed ? 5 : 3)}
-                  style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", background: isSaved ? `${ACCENT}18` : "#111", color: isSaved ? ACCENT : "#cccccc", border: `1px solid ${isSaved ? ACCENT + "55" : "#333"}`, cursor: "pointer", letterSpacing: "0.06em" }}>
+                  style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", background: isSaved ? `${ACCENT}18` : "#111", color: isSaved ? ACCENT : "#cccccc", border: `1px solid ${isSaved ? ACCENT + "55" : "#333"}`, cursor: "pointer", letterSpacing: "0.06em" }}>
                   {isSaved ? "✓" : "SAVE"}
                 </button>
               </div>
-              <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#8a8a8a", flexShrink: 0 }}>{pw.lastLogin}</div>
+              <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#8a8a8a", flexShrink: 0 }}>{pw.lastLogin}</div>
             </div>
           )
         })}

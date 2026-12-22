@@ -1,11 +1,12 @@
-﻿"use client"
+"use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
+import records from "@/components/tor/records.module.css"
 
-const ACCENT = "#FF0033"
+const ACCENT = PALETTE.red
 
 type SortKey = "amount" | "timestamp" | "priority" | "code"
 type SortDir = "asc" | "desc"
@@ -37,14 +38,10 @@ const PRIORITY_COLORS: Record<string, string> = {
 }
 
 export default function DonorsPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [sortKey, setSortKey] = useState<SortKey>("timestamp")
   const [sortDir, setSortDir] = useState<SortDir>("desc")
   const [selected, setSelected] = useState<string | null>(null)
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"))
@@ -72,7 +69,6 @@ export default function DonorsPage() {
       text, sourceRoute: "/red-room/donors", confidence: 3, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const selectedDonor = selected ? DONORS.find((d) => d.id === selected) : null
@@ -92,9 +88,9 @@ export default function DonorsPage() {
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: selectedDonor ? "1fr 320px" : "1fr", gap: 16, transition: "grid-template-columns 0.2s" }}>
+      <div className={records.split}>
         {/* Table */}
-        <div style={{ overflow: "auto", border: "1px solid #161616" }}>
+        <div className={records.tableWrap}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${ACCENT}33`, background: "#0a0606" }}>
@@ -106,9 +102,11 @@ export default function DonorsPage() {
                   { key: "priority" as SortKey, label: "PRIORITY" },
                 ].map((col) => (
                   <th key={col.key}
-                    onClick={() => handleSort(col.key)}
+                    aria-sort={sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
                     style={{ padding: "11px 12px", fontSize: 11, fontFamily: "var(--font-mono)", color: sortKey === col.key ? ACCENT : "#b0b0b0", letterSpacing: "0.12em", cursor: "pointer", textAlign: "left", whiteSpace: "nowrap", fontWeight: 700 }}>
-                    {col.label} {sortKey === col.key ? (sortDir === "asc" ? "↑" : "↓") : ""}
+                    <button type="button" onClick={() => handleSort(col.key)}>
+                      {col.label} {sortKey === col.key ? (sortDir === "asc" ? "↑" : "↓") : ""}
+                    </button>
                   </th>
                 ))}
                 <th style={{ padding: "11px 12px", fontSize: 11, fontFamily: "var(--font-mono)", color: "#b0b0b0", letterSpacing: "0.12em", fontWeight: 700 }}>ACTIONS</th>
@@ -127,7 +125,7 @@ export default function DonorsPage() {
                       transition: "background 0.1s",
                     }}>
                     <td style={{ padding: "11px 12px", fontSize: 13, color: isRepeat ? AMBER : "#e0e0e0", fontFamily: "var(--font-mono)", fontWeight: isRepeat ? 700 : 400 }}>
-                      {donor.username}
+                      <button type="button" className={records.open} aria-expanded={isSelected}>{donor.username}</button>
                     </td>
                     <td style={{ padding: "11px 12px", fontSize: 13, color: donor.amount >= 2000 ? ACCENT : "#d0d0d0", fontFamily: "var(--font-mono)", fontWeight: donor.amount >= 2000 ? 700 : 400 }}>
                       {donor.amount.toLocaleString()}
@@ -137,14 +135,14 @@ export default function DonorsPage() {
                     </td>
                     <td style={{ padding: "11px 12px", fontSize: 12, color: isRepeat ? AMBER : "#c0c0c0", fontFamily: "var(--font-mono)" }}>
                       {donor.code}
-                      {isRepeat && <span style={{ marginLeft: 6, fontSize: 10, color: AMBER }}>×REPEAT</span>}
+                      {isRepeat && <span style={{ marginLeft: 6, fontSize: 11, color: AMBER }}>×REPEAT</span>}
                     </td>
                     <td style={{ padding: "11px 12px" }}>
-                      {donor.priority && <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "2px 7px", letterSpacing: "0.08em" }}>PRIORITY</span>}
+                      {donor.priority && <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, border: `1px solid ${ACCENT}55`, padding: "2px 7px", letterSpacing: "0.08em" }}>PRIORITY</span>}
                     </td>
                     <td style={{ padding: "11px 12px" }}>
                       <button onClick={(e) => { e.stopPropagation(); handleSave(donor, "row", `Donor: ${donor.username} | ${donor.amount}€ | ${donor.timestamp} | ${donor.code}${donor.note ? " | " + donor.note : ""}`) }}
-                        style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", letterSpacing: "0.08em", background: savedClues.includes(`donors-${donor.id}-row`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`donors-${donor.id}-row`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`donors-${donor.id}-row`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
+                        style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", letterSpacing: "0.08em", background: savedClues.includes(`donors-${donor.id}-row`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`donors-${donor.id}-row`) ? ACCENT : "#cccccc", border: `1px solid ${savedClues.includes(`donors-${donor.id}-row`) ? ACCENT + "55" : "#333"}`, cursor: "pointer" }}>
                         {savedClues.includes(`donors-${donor.id}-row`) ? "✓" : "SAVE"}
                       </button>
                     </td>
@@ -159,12 +157,11 @@ export default function DonorsPage() {
         {selectedDonor && (
           <motion.div
             initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} key={selectedDonor.id}
-            style={{ background: "#0a0a0a", border: `1px solid ${ACCENT}33`, padding: 16, height: "fit-content", position: "sticky", top: 0 }}
+            className={records.detail}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>DONOR DETAIL</span>
-              <button onClick={() => setSelected(null)} aria-label="Затвори"
-                style={{ background: "none", border: "none", color: "#888", cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 0 }}>×</button>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.18em" }}>DONOR DETAIL</span>
+              <button onClick={() => setSelected(null)} aria-label="Затвори">×</button>
             </div>
             <div style={{ fontSize: 17, fontFamily: "var(--font-mono)", color: "#f0f0f0", fontWeight: 700, marginBottom: 16 }}>{selectedDonor.username}</div>
             {[
@@ -176,7 +173,7 @@ export default function DonorsPage() {
               { label: "PRIORITY", value: selectedDonor.priority ? "YES" : "NO", color: selectedDonor.priority ? ACCENT : "#9a9a9a" },
             ].map((row) => (
               <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, marginBottom: 9, paddingBottom: 9, borderBottom: "1px solid #161616" }}>
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{row.label}</span>
+                <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{row.label}</span>
                 <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: row.color ?? "#dcdcdc", textAlign: "right" }}>{row.value}</span>
               </div>
             ))}

@@ -10,6 +10,7 @@
 // two players on the same browser never see each other's progress.
 // ============================================================
 
+import { useMemo, useSyncExternalStore } from "react"
 import { GAME_ROOT, canonicalGameRoute, emptyProgress, INITIAL_UNLOCKED_ROUTES } from "@/lib/hc/config"
 import type { ClueStatus, FinalOutput, PlayerProgress, StoredClue } from "@/lib/hc/types"
 
@@ -47,9 +48,9 @@ export const INITIAL_STATE: GameState = {
 //   RED    = red-room / danger / destructive
 // ============================================================
 export const PALETTE = {
-  green: "#00FF41",
+  green: "#A4FF52",
   amber: "#FFB000",
-  red: "#FF0033",
+  red: "#FF415C",
 } as const
 
 export const ROUTES_CONFIG = [
@@ -156,6 +157,28 @@ export const CANON_ANCHORS = [
 // ============================================================
 
 let cache: GameState | null = null
+const listeners = new Set<() => void>()
+
+function updateCache(state: GameState | null) {
+  cache = state
+  for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+// Read-only snapshots stay referentially stable until the next save or session change.
+export function useGameState(): Readonly<GameState> {
+  return useSyncExternalStore(subscribe, () => cache ?? INITIAL_STATE, () => INITIAL_STATE)
+}
+
+export function useSavedClueIds() {
+  const { clues } = useGameState()
+  return useMemo(() => clues.map((clue) => clue.id), [clues])
+}
+
 let syncTimer: ReturnType<typeof setTimeout> | null = null
 let pending = false
 const SYNC_DELAY_MS = 350
@@ -232,7 +255,7 @@ export function hydrateGameState(progress: PlayerProgress | null | undefined) {
     progress: 0,
   }
   state.progress = calculateProgress(state)
-  cache = state
+  updateCache(state)
   pending = false
 }
 
@@ -245,7 +268,7 @@ export function clearGameState() {
   if (syncTimer) clearTimeout(syncTimer)
   syncTimer = null
   pending = false
-  cache = null
+  updateCache(null)
 }
 
 export function getGameState(): GameState {
@@ -254,7 +277,7 @@ export function getGameState(): GameState {
 
 export function saveGameState(state: GameState): void {
   if (typeof window === "undefined") return
-  cache = clone(state)
+  updateCache(clone(state))
   scheduleSync()
 }
 

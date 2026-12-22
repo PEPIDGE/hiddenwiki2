@@ -337,6 +337,15 @@ try {
       await page.getByRole("button", { name: /ПЛАТИ 150 HC/ }).isDisabled(),
       true,
     );
+    const evidenceButton = page.getByRole("button", {
+      name: "Улики",
+      exact: true,
+    });
+    await evidenceButton.click();
+    await page.getByRole("complementary", { name: "Досие с улики" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator('#evidence-trigger[aria-expanded="false"]:focus').waitFor();
+
     await page.setViewportSize({ width: 390, height: 844 });
     for (const sub of [
       "",
@@ -356,10 +365,6 @@ try {
         true,
         `Mobile overflow: ${sub}`,
       );
-      const evidenceButton = page.getByRole("button", {
-        name: "Улики",
-        exact: true,
-      });
       const buttonBox = await evidenceButton.boundingBox();
       assert.ok(
         buttonBox && buttonBox.x + buttonBox.width <= 391,
@@ -372,6 +377,14 @@ try {
       path: path.join(dataDir, "blackmarket-mobile.png"),
       fullPage: true,
     });
+    // The drawer should accept keyboard input as soon as the user opens it.
+    for (const reducedMotion of ["no-preference", "reduce"]) {
+      await page.emulateMedia({ reducedMotion });
+      await evidenceButton.press("Enter");
+      await page.locator("#evidence-panel button:focus").waitFor();
+      await page.keyboard.press("Enter");
+      await page.locator('#evidence-trigger[aria-expanded="false"]:focus').waitFor();
+    }
     assert.deepEqual(errors, []);
     console.log(
       `PASS browser: locked routes, desktop/mobile, live purchase, inbox reply, password tool, member card; screenshots: ${dataDir}`,

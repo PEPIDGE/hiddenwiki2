@@ -1,0 +1,72 @@
+.tasks { display: grid; gap: 16px; }
+.task, .empty {
+  min-width: 0;
+  padding: clamp(16px, 2.4cqi, 24px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  scroll-margin-top: 20px;
+}
+.task[data-done] { background: var(--tint); border-color: #a4ff5240; }
+.task:target { border-color: var(--primary); }
+.meta, .links, .task form, .links a, .hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meta, .links { flex-wrap: wrap; }
+.meta { color: var(--text-3); font-size: 12px; }
+.meta strong { margin-left: auto; font-size: 16px; color: #eec275; }
+.task h2 {
+  margin: 12px 0 8px;
+  font: 640 19px/1.35 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.task h2 svg { display: inline-block; margin-right: 8px; color: var(--primary); }
+.task p, .empty {
+  font: 400 15px/1.6 var(--font-sans);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.links, .task form, .done { margin-top: 18px; }
+.links a {
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.links a:hover { color: var(--text); border-color: var(--line-strong); }
+.task form { align-items: stretch; }
+.task input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: var(--background);
+  color: var(--text);
+  caret-color: var(--primary);
+  padding-inline: 12px;
+  font-size: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+}
+.task input[aria-invalid="true"] { border-color: #ff767b; }
+.task button[type="submit"] {
+  flex-shrink: 0;
+  padding: 0 clamp(12px, 3cqi, 26px);
+  color: var(--background);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  background: var(--primary);
+  border-radius: 3px;
+}
+.task button[type="submit"]:disabled { opacity: .58; }
+.task button[type="submit"]:hover:enabled { background: #c4ff91; }
+.hint { color: var(--text-3); min-height: 40px; margin: 6px 0 -8px; font-size: 13px; }
+.hint:hover { color: var(--text); }
+.task .tip { margin-top: 12px; color: #eec275; }
+.message, .done { font-size: 13px; color: var(--primary); }
+.message { padding-top: 14px; }
+.message[data-error] { color: #ff767b; }

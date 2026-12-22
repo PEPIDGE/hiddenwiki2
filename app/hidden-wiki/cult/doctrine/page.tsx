@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const DOCTRINES = [
   { id: "D-01", title: "Закон на Огледалото", text: "Всеки участник поддържа огледална идентичност. Реалното и отражението са равнозначни.", clue: null },
@@ -17,7 +17,7 @@ const DOCTRINES = [
 
 export default function CultDoctrinePage() {
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
 
   const handleSave = (d: typeof DOCTRINES[number]) => {
     if (!d.clue) return
@@ -25,7 +25,6 @@ export default function CultDoctrinePage() {
     if (saved.includes(id)) return
     const gs = getGameState()
     saveGameState(addClue(gs, { id, title: `[DOCTRINE] ${d.title}`, text: d.clue, sourceRoute: "/cult/doctrine", confidence: 4, status: "unverified" }))
-    setSaved((p) => [...p, id])
   }
 
   return (

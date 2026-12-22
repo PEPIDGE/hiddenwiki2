@@ -1,0 +1,171 @@
+.hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(188px, min(22cqi, 27vh), 274px);
+  background: #070808;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero::before {
+  background-image: linear-gradient(#a7ec7e0b 1px, transparent 1px),
+    linear-gradient(90deg, #a7ec7e0b 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+  mask-image: linear-gradient(to right, #0003, black);
+}
+
+.hero::after {
+  background: var(--grain);
+  opacity: .055;
+}
+
+.art {
+  position: absolute;
+  z-index: -2;
+  inset-block: 0;
+  right: -9%;
+  width: 72%;
+  background: url("/watcher.webp") center / cover no-repeat;
+  mix-blend-mode: screen;
+}
+
+.frame {
+  position: absolute;
+  inset: 12% 21%;
+  --mark: linear-gradient(#bfff8499 0 0);
+  background:
+    var(--mark) left 4px top / 1px 9px, var(--mark) left top 4px / 9px 1px,
+    var(--mark) right 4px top / 1px 9px, var(--mark) right top 4px / 9px 1px,
+    var(--mark) left 4px bottom / 1px 9px, var(--mark) left bottom 4px / 9px 1px,
+    var(--mark) right 4px bottom / 1px 9px, var(--mark) right bottom 4px / 9px 1px;
+  background-repeat: no-repeat;
+}
+
+.copy {
+  padding: clamp(20px, min(3.1cqi, 3.5vh), 40px);
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 11px/1.5 var(--font-mono);
+  color: #b6bdb5;
+  text-transform: uppercase;
+  letter-spacing: .095em;
+}
+
+.case span {
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.case span::before {
+  content: "";
+  width: 17px;
+  height: 11px;
+  transform: skew(-20deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px);
+}
+
+.case i {
+  height: 3px;
+  width: 3px;
+  background: #788073;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  color: var(--text);
+  font: 700 clamp(56px, min(8.3cqi, 11vh), 112px)/1.1 var(--font-display);
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin: .1em 0 .10em -.025em;
+}
+
+.title span {
+  position: relative;
+  padding-bottom: .07em;
+  background: var(--grain), linear-gradient(#fafbf6, #d6dad4);
+  background-blend-mode: hard-light;
+  background-clip: text;
+  color: transparent;
+}
+
+.title span::after {
+  content: "HIDDEN WIKI";
+  color: #ecefea;
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 42%,100% 42%,100% 44%,0 44%,0 73%,100% 73%,100% 74%,0 74%);
+  transform: translateX(-.045em);
+}
+
+.title i {
+  width: .45em;
+  height: .11em;
+  margin-left: .09em;
+  background: var(--primary);
+}
+
+.copy p {
+  margin: 0;
+  color: var(--text-2);
+  font: 400 clamp(14px, 1.48cqi, 18px)/1.5 var(--font-sans);
+}
+
+.hero[data-login] {
+  flex-direction: column;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  border: none;
+}
+.hero[data-login]::before, .hero[data-login]::after { display: none; }
+.hero[data-login] .art {
+  position: relative;
+  width: min(154%, 100vw);
+  aspect-ratio: 2;
+  right: auto;
+  margin-block: -6% -10%;
+  background-size: contain;
+  mask-image: radial-gradient(ellipse, black 44%, transparent 74%);
+}
+.hero[data-login] .frame { inset: 18% 15%; }
+.hero[data-login] .copy { padding: 0; }
+.hero[data-login] .title { font-size: min(16vw, 79px); }
+
+@container (max-width: 700px) {
+  .hero:not([data-login]) .art { right: -16%; width: 82%; opacity: .75; }
+  .copy p { max-width: 29ch; }
+  .case { font-size: 10px; gap: 8px; }
+}
+@container (max-width: 520px) {
+  .hero:not([data-login]) { min-height: 172px; }
+  .hero:not([data-login]) .art { right: -27%; width: 100%; opacity: .55; mask-image: linear-gradient(90deg, transparent 9%, black 57%); }
+  .hero:not([data-login]) .frame { display: none; }
+  .copy { padding: 20px 14px; }
+  .case { letter-spacing: .04em; font-size: 9px; }
+  .title { font-size: clamp(32px, 11.6cqi, 56px); margin-block: .17em; }
+  .copy p { font-size: 13px; max-width: 24ch; color: #d3d8d1; }
+}
+@media (forced-colors: active) {
+  .title span { color: CanvasText; }
+  .title span::after { display: none; }
+}

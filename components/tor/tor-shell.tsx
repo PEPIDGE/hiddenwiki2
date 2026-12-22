@@ -1,33 +1,23 @@
 "use client"
 
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
-import dynamic from "next/dynamic"
-import { motion, AnimatePresence } from "framer-motion"
+import { EvidenceBoard } from "@/components/tor/evidence-board"
 import Link from "next/link"
+import { MotionConfig } from "framer-motion"
 import { usePathname } from "next/navigation"
+import { useStoredFlag } from "@/hooks/use-stored-flag"
 import { TorNav } from "@/components/tor/tor-nav"
 import { TorTopBar } from "@/components/tor/tor-top-bar"
-import { ROUTES_CONFIG, addVisitedRoute, getGameState } from "@/lib/game-state"
+import { ROUTES_CONFIG, addVisitedRoute, useGameState } from "@/lib/game-state"
 import { usePlayer } from "@/lib/hc/client"
 import { PageIdentity, MarketNotifications } from "@/components/blackmarket/integration"
 import { SourceInspector } from "@/components/tor/source-inspector"
 import { pageName } from "@/components/tor/site-meta"
 import s from "./shell.module.css"
 
-interface TorShellProps {
-  children: ReactNode
-  currentSite?: string
-  siteColor?: string
-}
-
 // Wide screens dock the panels next to the page; narrow screens open them as drawers.
 const NAV_DOCK_QUERY = "(min-width: 1024px)"
 const EVIDENCE_DOCK_QUERY = "(min-width: 1280px)"
-
-const EvidenceBoard = dynamic(
-  () => import("@/components/tor/evidence-board").then((mod) => mod.EvidenceBoard),
-  { ssr: false, loading: () => <div className={s.evidencePlaceholder} /> }
-)
 
 function useMedia(query: string): boolean {
   const [matches, setMatches] = useState(true)
@@ -41,38 +31,21 @@ function useMedia(query: string): boolean {
   return matches
 }
 
-// A boolean preference kept in localStorage (panel open/closed on desktop).
-function useStoredFlag(key: string, fallback: boolean): [boolean, (value: boolean) => void] {
-  const [value, setValue] = useState(fallback)
-  useEffect(() => {
-    const stored = window.localStorage.getItem(key)
-    if (stored === "1" || stored === "0") setValue(stored === "1")
-  }, [key])
-  const set = useCallback(
-    (next: boolean) => {
-      setValue(next)
-      try {
-        window.localStorage.setItem(key, next ? "1" : "0")
-      } catch {}
-    },
-    [key]
-  )
-  return [value, set]
-}
-
-export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
+export function TorShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const mainRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const { clues } = useGameState()
   const section = ROUTES_CONFIG.find((r) => pathname?.startsWith(r.path))
+  const siteColor = section?.accentColor ?? "var(--primary)"
   const { ready } = usePlayer()
 
   const navCanDock = useMedia(NAV_DOCK_QUERY)
   const evidenceCanDock = useMedia(EVIDENCE_DOCK_QUERY)
   const [navDocked, setNavDocked] = useStoredFlag("hw:nav-open", true)
-  const [evidenceDocked, setEvidenceDocked] = useStoredFlag("hw:evidence-open", true)
+  const [evidenceDocked, setEvidenceDocked] = useStoredFlag("hw:evidence-open", false)
   const [drawer, setDrawer] = useState<"nav" | "evidence" | null>(null)
   const [codeOpen, setCodeOpen] = useState(false)
-  const [clueCount, setClueCount] = useState(0)
 
   const navShown = navCanDock ? navDocked : drawer === "nav"
   const evidenceShown = evidenceCanDock ? evidenceDocked : drawer === "evidence"
@@ -84,41 +57,71 @@ export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
 
   useEffect(() => {
     setDrawer(null)
+    if (!window.location.hash) scrollRef.current?.scrollTo(0, 0)
+    const activeTab = scrollRef.current?.querySelector<HTMLElement>('nav [aria-current="page"]')
+    const tabs = activeTab?.parentElement
+    if (activeTab && tabs) {
+      tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2
+    }
   }, [pathname])
 
   useEffect(() => {
-    const read = () => setClueCount(getGameState().clues.length)
-    read()
-    const interval = setInterval(read, 1500)
-    return () => clearInterval(interval)
+    if ((drawer === "nav" && navCanDock) || (drawer === "evidence" && evidenceCanDock)) {
+      setDrawer(null)
+    }
+  }, [drawer, navCanDock, evidenceCanDock])
+
+  const closeEvidence = useCallback(() => {
+    if (evidenceCanDock) setEvidenceDocked(false)
+    setDrawer(null)
+    document.getElementById("evidence-trigger")?.focus({ preventScroll: true })
+  }, [evidenceCanDock, setEvidenceDocked])
+
+  const closeDrawer = useCallback(() => {
+    if (drawer) {
+      setDrawer(null)
+      document.getElementById(drawer === "nav" ? "menu-trigger" : "evidence-trigger")?.focus({ preventScroll: true })
+    }
+  }, [drawer])
+
+  const closeCode = useCallback(() => {
+    setCodeOpen(false)
+    document.getElementById("code-trigger")?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
-    if (!drawer) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawer(null)
+    if (drawer) {
+      const panel = document.getElementById(drawer === "nav" ? "site-navigation" : "evidence-panel")
+      panel?.querySelector<HTMLElement>("button, a")?.focus({ preventScroll: true })
+    }
+  }, [drawer])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="alertdialog"], [role="dialog"], dialog[open]')) return
+      if (drawer) closeDrawer()
+      else if (codeOpen && !document.getElementById("evidence-panel")?.contains(event.target as Node)) closeCode()
+      else if (evidenceShown) closeEvidence()
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [drawer])
+  }, [drawer, codeOpen, evidenceShown, closeDrawer, closeCode, closeEvidence])
 
   const toggleNav = () => {
-    if (navCanDock) setNavDocked(!navDocked)
-    else setDrawer((d) => (d === "nav" ? null : "nav"))
+    if (navCanDock) {
+      setDrawer(null)
+      setNavDocked(!navDocked)
+    } else setDrawer((d) => (d === "nav" ? null : "nav"))
   }
   const toggleEvidence = () => {
     if (evidenceCanDock) setEvidenceDocked(!evidenceDocked)
     else setDrawer((d) => (d === "evidence" ? null : "evidence"))
   }
-  const closeEvidence = () => {
-    if (evidenceCanDock) setEvidenceDocked(false)
-    else setDrawer(null)
-  }
 
   const showTabs = section && section.id !== "blackmarket" && section.sublinks.length > 0
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <MarketNotifications />
 
       <div className={s.shell} style={{ "--site": siteColor } as CSSProperties}>
@@ -126,19 +129,24 @@ export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
           navShown={navShown}
           evidenceShown={evidenceShown}
           codeOpen={codeOpen}
-          clueCount={clueCount}
+          clueCount={clues.length}
           onToggleNav={toggleNav}
           onToggleEvidence={toggleEvidence}
-          onToggleCode={() => setCodeOpen((o) => !o)}
+          onToggleCode={() => {
+            setDrawer(null)
+            setCodeOpen((o) => !o)
+          }}
         />
 
         <div className={s.body}>
           <div
+            id="site-navigation"
+            inert={!navShown || drawer === "evidence"}
             className={s.navSlot}
             data-docked={navDocked ? "" : undefined}
             data-drawer={drawer === "nav" ? "" : undefined}
           >
-            <TorNav />
+            <TorNav onNavigate={() => setDrawer(null)} />
           </div>
 
           <button
@@ -146,11 +154,12 @@ export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
             aria-label="Затвори панела"
             className={s.scrim}
             data-show={drawer ? "" : undefined}
-            onClick={() => setDrawer(null)}
+            tabIndex={-1}
+            onClick={closeDrawer}
           />
 
-          <main ref={mainRef} className={s.main}>
-            <div className={s.mainScroll}>
+          <main ref={mainRef} className={s.main} inert={!!drawer}>
+            <div className={s.mainScroll} ref={scrollRef}>
               {showTabs && (
                 <nav className={s.tabs} aria-label={section.label}>
                   {["", ...section.sublinks].map((sub) => {
@@ -159,6 +168,7 @@ export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
                       <Link
                         key={href}
                         href={href}
+                        aria-current={pathname === href ? "page" : undefined}
                         className={s.tab}
                         data-active={pathname === href ? "" : undefined}
                       >
@@ -169,33 +179,25 @@ export function TorShell({ children, siteColor = "#00FF41" }: TorShellProps) {
                 </nav>
               )}
 
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={pathname}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className={s.page}
-                  data-page-source-root
-                >
-                  {children}
-                  <PageIdentity />
-                </motion.div>
-              </AnimatePresence>
+              <div key={pathname} className={s.page} data-page-source-root>
+                {children}
+                <PageIdentity />
+              </div>
             </div>
-            {codeOpen && <SourceInspector scopeRef={mainRef} onClose={() => setCodeOpen(false)} />}
+            {codeOpen && <SourceInspector scopeRef={mainRef} onClose={closeCode} />}
           </main>
 
           <div
+            id="evidence-panel"
+            inert={!evidenceShown}
             className={s.evidenceSlot}
             data-docked={evidenceDocked ? "" : undefined}
             data-drawer={drawer === "evidence" ? "" : undefined}
           >
-            <EvidenceBoard onClose={closeEvidence} />
+            <EvidenceBoard clues={clues} onClose={closeEvidence} onNavigate={() => setDrawer(null)} />
           </div>
         </div>
       </div>
-    </>
+    </MotionConfig>
   )
 }

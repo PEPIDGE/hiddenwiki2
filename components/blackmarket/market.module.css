@@ -6,7 +6,7 @@
   max-width: 1080px;
   margin: 0 auto;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.75;
 }
 .market * {
@@ -54,7 +54,7 @@
 }
 .micro {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -85,12 +85,12 @@
 }
 .eyebrow {
   color: var(--acid);
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 0.18em;
   margin-bottom: 18px;
 }
 .title {
-  font-family: var(--font-tektur), sans-serif;
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(32px, 4.4vw, 61px);
   letter-spacing: -0.04em;
   font-weight: 600;
@@ -132,7 +132,7 @@
   border-radius: 50%;
 }
 .seal b {
-  font: 48px var(--font-tektur);
+  font: 48px var(--font-display);
   letter-spacing: -0.07em;
 }
 .seal span {
@@ -211,7 +211,7 @@
   margin: 36px 0 16px;
 }
 .heading h2 {
-  font: 22px var(--font-tektur);
+  font: 22px var(--font-display);
   margin: 0;
 }
 .heading a {
@@ -235,7 +235,7 @@ a.card:hover {
   border-color: #929d60;
 }
 .card h3 {
-  font: 20px var(--font-tektur);
+  font: 20px var(--font-display);
   margin: 18px 0 8px;
 }
 .card p {
@@ -276,7 +276,7 @@ a.card:hover {
   padding-top: 16px;
   border-top: 1px solid var(--line);
   color: #a2a78e;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .split {
   display: grid;
@@ -422,7 +422,7 @@ a.card:hover {
   font-size: 12px;
 }
 .thread small {
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .conversation {
   min-width: 0;
@@ -498,7 +498,7 @@ a.card:hover {
   margin: 30px 0;
 }
 .empty h2 {
-  font: 25px var(--font-tektur);
+  font: 25px var(--font-display);
 }
 .empty p {
   color: var(--muted);
@@ -518,13 +518,13 @@ a.card:hover {
   height: 130px;
   color: #9aa476;
   border: 1px solid #3e4530;
-  font: 44px var(--font-tektur);
+  font: 44px var(--font-display);
   background:
     repeating-linear-gradient(-45deg, #a7b47806 0 1px, transparent 1px 8px),
     #181c12;
 }
 .listing h2 {
-  font: 24px var(--font-tektur);
+  font: 24px var(--font-display);
   margin: 8px 0 12px;
 }
 .listing p {
@@ -548,7 +548,7 @@ a.card:hover {
   font-size: 12px;
 }
 .policy h2 {
-  font: 19px var(--font-tektur);
+  font: 19px var(--font-display);
   margin: 0 0 12px;
 }
 .policy p {
@@ -562,34 +562,38 @@ a.card:hover {
   margin-top: 42px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-  font-size: 9px;
+  font-size: 10.5px;
   color: #838b72;
 }
 .pageCode {
-  margin: 48px auto 0;
+  margin: clamp(24px, 3cqi, 42px) auto 0;
   max-width: 1080px;
-  padding: 16px 0 0;
-  border-top: 1px solid #222226;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px 14px;
   flex-wrap: wrap;
-  font-size: 12px;
-  color: #73737b;
+  font: 400 14px var(--font-sans);
+  color: var(--text-3);
 }
+:global([data-directory]) + .pageCode { max-width: 1240px; }
 .pageCode button {
-  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
   padding: 0 12px;
-  border: 1px solid #34343a;
-  border-radius: 8px;
-  background: #111113;
-  color: #ededef;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 12px var(--font-mono);
 }
-.pageCode button:hover {
-  background: #18181b;
+.pageCode button:hover { color: var(--primary); background: var(--surface-2); }
+@container page (max-width: 460px) {
+  .pageCode { font-size: 13px; gap: 10px; }
+  .pageCode button { padding: 0 8px; }
 }
 .notification {
   position: fixed;
@@ -677,7 +681,7 @@ a.card:hover {
     padding-left: 10px;
   }
   .strip span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .inbox {
     grid-template-columns: 1fr;

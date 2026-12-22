@@ -1,11 +1,11 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 // RITUAL PUZZLE: 5-step ritual — must click in correct sequence (2,4,1,5,3) to unlock
 const STEPS = [
@@ -22,7 +22,7 @@ export default function CultRitualPage() {
   const [seq, setSeq] = useState<number[]>([])
   const [solved, setSolved] = useState(false)
   const [error, setError] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const saved = useSavedClueIds().includes("cult-ritual-complete")
 
   const handleStep = (id: number) => {
     if (solved) return
@@ -54,7 +54,6 @@ export default function CultRitualPage() {
       confidence: 4,
       status: "confirmed",
     }))
-    setSaved(true)
   }
 
   const progress = seq.length

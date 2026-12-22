@@ -2,7 +2,8 @@
 
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
-import { ArrowLeft, CodeXml, FolderSearch, Menu, PanelLeftClose } from "lucide-react"
+import { ArrowLeft, ChevronRight, CodeXml, Folder, FolderOpen, Menu, PanelLeftClose } from "lucide-react"
+import { usePlayer } from "@/lib/hc/client"
 import { HcBalance } from "@/components/hc/hc-balance"
 import { InboxBadge } from "@/components/blackmarket/integration"
 import { ROUTES_CONFIG } from "@/lib/game-state"
@@ -31,6 +32,7 @@ export function TorTopBar({
   onToggleCode,
 }: TopBarProps) {
   const router = useRouter()
+  const { authenticated } = usePlayer()
   const pathname = usePathname() ?? ""
   const site = ROUTES_CONFIG.find((r) => pathname.startsWith(r.path))
 
@@ -50,65 +52,77 @@ export function TorTopBar({
 
   return (
     <header className={s.topbar}>
-      <button
-        type="button"
-        className={`${s.btn} ${s.menuBtn}`}
-        onClick={onToggleNav}
-        aria-expanded={navShown}
-        data-active={navShown ? "" : undefined}
-      >
-        {navShown ? <PanelLeftClose size={18} /> : <Menu size={18} />}
-        <span className={s.btnLabel}>Меню</span>
-      </button>
+      <div className={s.brandGroup}>
+        <Link href={ROOT} className={s.brand} aria-label="Hidden Wiki – Начало">
+          <span className={s.logo} aria-hidden />
+          <span>Hidden Wiki</span>
+        </Link>
+        <button
+          id="menu-trigger"
+          type="button"
+          className={`${s.btn} ${s.menuBtn}`}
+          onClick={onToggleNav}
+          aria-expanded={navShown}
+          aria-controls="site-navigation"
+          aria-label="Меню"
+          title={navShown ? "Скрий менюто" : "Покажи менюто"}
+        >
+          {navShown ? <PanelLeftClose size={19} /> : <Menu size={20} />}
+        </button>
+      </div>
 
       {!atRoot && (
-        <button type="button" className={s.btn} onClick={goUp} aria-label="Назад">
-          <ArrowLeft size={17} />
-          <span className={s.btnLabel}>Назад</span>
-        </button>
+        <nav className={s.crumbs} aria-label="Къде си">
+          <button type="button" className={s.btn} onClick={goUp} aria-label="Назад" title="Назад">
+            <ArrowLeft size={18} />
+            <span className={s.btnLabel}>Назад</span>
+          </button>
+          {site && (
+            <>
+              <ChevronRight className={s.crumbSep} size={14} />
+              <Link href={site.path} className={s.crumbSite}>
+                {siteName(site.id, site.label)}
+              </Link>
+            </>
+          )}
+        </nav>
       )}
-
-      <nav className={s.crumbs} aria-label="Къде си">
-        <Link href={ROOT} className={s.crumbRoot} data-current={site ? undefined : ""}>
-          Hidden Wiki
-        </Link>
-        {site && (
-          <>
-            <span className={s.crumbSep}>/</span>
-            <Link href={site.path} className={s.crumbSite}>
-              {siteName(site.id, site.label)}
-            </Link>
-          </>
-        )}
-      </nav>
+      {atRoot && authenticated && <span className={s.connection}>Свързан</span>}
 
       <div className={s.actions}>
         <HcBalance />
         <InboxBadge />
-
         <button
-          type="button"
-          className={s.btn}
-          onClick={onToggleEvidence}
-          aria-expanded={evidenceShown}
-          data-active={evidenceShown ? "" : undefined}
-          title="Досието с уликите"
-        >
-          <FolderSearch size={17} />
-          <span className={s.btnLabel}>Улики</span>
-          {clueCount > 0 && <span className={s.count}>{clueCount}</span>}
-        </button>
-
-        <button
+          id="code-trigger"
           type="button"
           className={s.btn}
           onClick={onToggleCode}
+          aria-label="Код"
           aria-expanded={codeOpen}
+          aria-controls={codeOpen ? "page-inspector" : undefined}
           data-active={codeOpen ? "" : undefined}
           title="Кодът на страницата"
         >
-          <CodeXml size={17} />
+          <CodeXml size={18} />
           <span className={s.btnLabel}>Код</span>
+        </button>
+        <button
+          id="evidence-trigger"
+          type="button"
+          className={`${s.btn} ${s.evidenceToggle}`}
+          onClick={onToggleEvidence}
+          aria-label="Улики"
+          aria-expanded={evidenceShown}
+          aria-controls="evidence-panel"
+          aria-describedby="clue-count"
+          data-active={evidenceShown ? "" : undefined}
+          title={evidenceShown ? "Скрий уликите (Esc)" : "Покажи уликите"}
+        >
+          {evidenceShown ? <FolderOpen size={18} /> : <Folder size={18} />}
+          <span>Улики</span>
+          <span id="clue-count" className={s.count} aria-live="polite" aria-atomic="true">
+            <span className="sr-only">Запазени улики </span>{clueCount}
+          </span>
         </button>
       </div>
     </header>

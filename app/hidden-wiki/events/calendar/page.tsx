@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const CALENDAR_EVENTS = [
   { date: "2025-09-01", time: "22:00", title: "Братство — вътрешна среща", note: "Ритуална. Локация неизвестна.", highlight: false, clue: null },
@@ -22,7 +22,7 @@ const CALENDAR_EVENTS = [
 ]
 
 export default function EventsCalendarPage() {
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
   const [selected, setSelected] = useState<string | null>(null)
 
   const handleSave = (ev: typeof CALENDAR_EVENTS[number], idx: number) => {
@@ -39,7 +39,6 @@ export default function EventsCalendarPage() {
       status: "unverified",
     })
     saveGameState(updated)
-    setSaved((p) => [...p, id])
   }
 
   const months = ["ноември 2024", "декември 2024"]
@@ -60,10 +59,10 @@ export default function EventsCalendarPage() {
               style={{ position: "relative", marginBottom: 3 }}>
               {/* Date label */}
               <div style={{ position: "absolute", left: -72, top: 12, textAlign: "right", width: 64 }}>
-                <div style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: ev.highlight ? ACCENT : "#5e5e5e", letterSpacing: "0.06em" }}>
+                <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ev.highlight ? ACCENT : "#5e5e5e", letterSpacing: "0.06em" }}>
                   {ev.date.slice(5)}
                 </div>
-                <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ev.highlight ? ACCENT : "#5e5e5e", fontWeight: ev.highlight ? 700 : 400 }}>
+                <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ev.highlight ? ACCENT : "#5e5e5e", fontWeight: ev.highlight ? 700 : 400 }}>
                   {ev.time}
                 </div>
               </div>
@@ -83,17 +82,17 @@ export default function EventsCalendarPage() {
                 <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: isSelected ? ACCENT : ev.highlight ? "#cccccc" : "#909090", fontWeight: ev.highlight ? 700 : 400 }}>
                   {ev.title}
                 </div>
-                {ev.note && <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#646464", marginTop: 3 }}>{ev.note}</div>}
+                {ev.note && <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", marginTop: 3 }}>{ev.note}</div>}
               </div>
 
               <AnimatePresence>
                 {isSelected && ev.clue && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.16 }} style={{ overflow: "hidden" }}>
                     <div style={{ padding: "10px 14px", background: "#060300", border: `1px solid ${ACCENT}20`, borderTop: "none" }}>
-                      <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#a67130", letterSpacing: "0.12em", marginBottom: 4 }}>УЛИКА</div>
+                      <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#a67130", letterSpacing: "0.12em", marginBottom: 4 }}>УЛИКА</div>
                       <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, marginBottom: 10 }}>{ev.clue}</div>
                       <button onClick={(e) => { e.stopPropagation(); handleSave(ev, i) }} disabled={isSaved}
-                        style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 10, letterSpacing: "0.1em", padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
+                        style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 11, letterSpacing: "0.1em", padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
                         {isSaved ? "ЗАПИСАНО" : "ЗАПАЗИ УЛИКА"}
                       </button>
                     </div>

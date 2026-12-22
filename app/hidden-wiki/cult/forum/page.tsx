@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 // Internal cult forum — encrypted discussions among operators
 const MESSAGES = [
@@ -58,7 +58,7 @@ const MESSAGES = [
 
 export default function CultForumPage() {
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
 
   const handleSave = (m: typeof MESSAGES[number]) => {
     if (!m.clue) return
@@ -73,7 +73,6 @@ export default function CultForumPage() {
       confidence: 4,
       status: "unverified",
     }))
-    setSaved((p) => [...p, id])
   }
 
   return (
@@ -102,7 +101,7 @@ export default function CultForumPage() {
           transition={{ duration: 2, repeat: Infinity }}
           style={{ width: 6, height: 6, background: ACCENT, boxShadow: `0 0 6px ${ACCENT}` }}
         />
-        <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#5e5e5e", letterSpacing: "0.15em" }}>
+        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", letterSpacing: "0.15em" }}>
           ENCRYPTED SESSION — HOPS=3 — READ-ONLY ACCESS
         </span>
       </div>
@@ -118,20 +117,25 @@ export default function CultForumPage() {
             msg.level === "АРХИТЕКТ"
               ? ACCENT
               : msg.level === "ОПЕРАТОР"
-              ? "#8844CC"
+              ? "#bb86f5"
               : msg.level === "SYSTEM"
-              ? "#222222"
+              ? "#8d958e"
               : "#909090"
 
           return (
             <div key={msg.id}>
-              <motion.div
+              <motion.button
+                type="button"
+                aria-expanded={isExp}
+                disabled={isDecoy}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
                 onClick={() => !isDecoy && setExpanded(isExp ? null : msg.id)}
                 style={{
-                  padding: "12px 16px",
+                  width: "100%",
+                  textAlign: "left",
+                  padding: "16px",
                   background: isExp ? `${ACCENT}07` : isDecoy ? "#030303" : "#050505",
                   border: `1px solid ${
                     isExp ? `${ACCENT}35` : msg.flagged ? `${ACCENT}15` : "#0e0e0e"
@@ -158,7 +162,7 @@ export default function CultForumPage() {
                   <div>
                     <div
                       style={{
-                        fontSize: 9,
+                        fontSize: 11,
                         fontFamily: "var(--font-mono)",
                         color: levelColor,
                         letterSpacing: "0.15em",
@@ -169,9 +173,9 @@ export default function CultForumPage() {
                     </div>
                     <div
                       style={{
-                        fontSize: isExp ? 11 : 10,
+                        fontSize: 13,
                         fontFamily: "var(--font-mono)",
-                        color: isExp ? "#cccccc" : isDecoy ? "#5e5e5e" : "#aaaaaa",
+                        color: isExp ? "#cccccc" : isDecoy ? "#919191" : "#aaaaaa",
                         lineHeight: 1.6,
                       }}
                     >
@@ -180,7 +184,7 @@ export default function CultForumPage() {
                   </div>
                   <div
                     style={{
-                      fontSize: 10,
+                      fontSize: 11,
                       fontFamily: "var(--font-mono)",
                       color: msg.flagged ? `${ACCENT}60` : "#1a1a1a",
                       marginLeft: 16,
@@ -190,7 +194,7 @@ export default function CultForumPage() {
                     {msg.time}
                   </div>
                 </div>
-              </motion.div>
+              </motion.button>
 
               <AnimatePresence>
                 {isExp && msg.clue && (
@@ -219,7 +223,7 @@ export default function CultForumPage() {
                       >
                         <div
                           style={{
-                            fontSize: 10,
+                            fontSize: 11,
                             fontFamily: "var(--font-mono)",
                             color: "#7030a6",
                             letterSpacing: "0.12em",
@@ -250,7 +254,7 @@ export default function CultForumPage() {
                           border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`,
                           color: isSaved ? "#5e5e5e" : ACCENT,
                           fontFamily: "var(--font-mono)",
-                          fontSize: 10,
+                          fontSize: 11,
                           padding: "6px 16px",
                           cursor: isSaved ? "default" : "pointer",
                           letterSpacing: "0.1em",
@@ -271,6 +275,7 @@ export default function CultForumPage() {
       <div
         style={{
           display: "flex",
+          flexWrap: "wrap",
           gap: 16,
           marginTop: 16,
           padding: "8px 0",
@@ -279,17 +284,17 @@ export default function CultForumPage() {
       >
         {[
           { color: ACCENT, label: "АРХИТЕКТ" },
-          { color: "#8844CC", label: "ОПЕРАТОР" },
+          { color: "#bb86f5", label: "ОПЕРАТОР" },
           { color: "#909090", label: "ПОСВЕТЕН" },
-          { color: "#5a5a5a", label: "DECOY" },
+          { color: "var(--text-3)", label: "DECOY" },
         ].map(({ color, label }) => (
           <div key={label} style={{ display: "flex", alignItems: "center", gap: 5 }}>
             <div style={{ width: 6, height: 6, background: color }} />
             <span
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 fontFamily: "var(--font-mono)",
-                color: "#646464",
+                color: "var(--text-3)",
                 letterSpacing: "0.1em",
               }}
             >

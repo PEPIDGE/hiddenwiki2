@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const ALBUMS = [
   {
@@ -58,7 +58,7 @@ const ALBUMS = [
 
 export default function EventsAlbumsPage() {
   const [selected, setSelected] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
 
   const handleSave = (alb: typeof ALBUMS[number]) => {
     const id = `albums-${alb.id}`
@@ -66,7 +66,6 @@ export default function EventsAlbumsPage() {
     const gs = getGameState()
     const updated = addClue(gs, { id, title: `[ALBUMS] ${alb.title}`, text: alb.clue, sourceRoute: "/events/albums", confidence: alb.anomaly ? 4 : 2, status: "unverified" })
     saveGameState(updated)
-    setSaved((p) => [...p, id])
   }
 
   return (
@@ -92,31 +91,31 @@ export default function EventsAlbumsPage() {
                 padding: "16px", cursor: "pointer",
               }}>
                 <div style={{ height: 90, background: alb.anomaly ? "repeating-linear-gradient(135deg,#140500,#140500 2px,#0a0300 2px,#0a0300 10px)" : "#060606", marginBottom: 12, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: alb.anomaly ? `${ACCENT}50` : "#1a1a1a", letterSpacing: "0.2em" }}>
+                  <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: alb.anomaly ? `${ACCENT}50` : "#1a1a1a", letterSpacing: "0.12em" }}>
                     {alb.anomaly ? "[ ANOMALY ]" : `${alb.photos} PHOTOS`}
                   </div>
-                  <div style={{ position: "absolute", bottom: 4, right: 6, fontSize: 9, fontFamily: "var(--font-mono)", color: "#565656" }}>{alb.id}</div>
-                  {isSaved && <div style={{ position: "absolute", top: 4, left: 6, fontSize: 9, fontFamily: "var(--font-mono)", color: ACCENT }}>✓</div>}
+                  <div style={{ position: "absolute", bottom: 4, right: 6, fontSize: 11, fontFamily: "var(--font-mono)", color: "#565656" }}>{alb.id}</div>
+                  {isSaved && <div style={{ position: "absolute", top: 4, left: 6, fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT }}>✓</div>}
                 </div>
                 <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: isSelected ? ACCENT : "#c0c0c0", fontWeight: 700, marginBottom: 4 }}>{alb.title}</div>
-                <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#727272" }}>{alb.date} — {alb.photos} снимки</div>
+                <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)" }}>{alb.date} — {alb.photos} снимки</div>
               </motion.div>
 
               <AnimatePresence>
                 {isSelected && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }} style={{ overflow: "hidden" }}>
                     <div style={{ padding: "12px 14px", background: "#060300", border: `1px solid ${ACCENT}20`, borderTop: "none" }}>
-                      <p style={{ fontSize: 10, color: "#c0c0c0", margin: "0 0 12px", fontFamily: "var(--font-mono)", lineHeight: 1.7 }}>{alb.coverNote}</p>
+                      <p style={{ fontSize: 11, color: "#c0c0c0", margin: "0 0 12px", fontFamily: "var(--font-mono)", lineHeight: 1.7 }}>{alb.coverNote}</p>
                       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 }}>
                         {alb.photos_detail.map((ph) => (
                           <div key={ph.n} style={{ padding: "6px 10px", background: "#0a0200", border: "1px solid #1a0a00", display: "flex", gap: 10 }}>
-                            <span style={{ fontSize: 10, color: ACCENT, fontFamily: "var(--font-mono)", flexShrink: 0 }}>#{ph.n}</span>
-                            <span style={{ fontSize: 10, color: "#b0b0b0", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>{ph.desc}</span>
+                            <span style={{ fontSize: 11, color: ACCENT, fontFamily: "var(--font-mono)", flexShrink: 0 }}>#{ph.n}</span>
+                            <span style={{ fontSize: 11, color: "#b0b0b0", fontFamily: "var(--font-mono)", lineHeight: 1.5 }}>{ph.desc}</span>
                           </div>
                         ))}
                       </div>
                       <button onClick={(e) => { e.stopPropagation(); handleSave(alb) }} disabled={isSaved}
-                        style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 10, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
+                        style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 11, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
                         {isSaved ? "✓ SAVED" : "SAVE CLUE"}
                       </button>
                     </div>

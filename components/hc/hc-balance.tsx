@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { Coins } from "lucide-react"
 import { usePlayer } from "@/lib/hc/client"
 import s from "@/components/tor/shell.module.css"
 
@@ -18,9 +19,7 @@ export function HcBalance() {
 
   return (
     <Link href="/hidden-wiki/moneytasks" className={s.coins} title="Hidden Coins: отвори мисиите">
-      <span className={s.coinMark} aria-hidden>
-        ◈
-      </span>
+      <Coins className={s.coinMark} size={17} aria-hidden />
       {coins.toLocaleString("bg-BG")}
       <span className={s.coinUnit}>HC</span>
     </Link>

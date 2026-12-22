@@ -5,9 +5,9 @@ import Link from "next/link"
 import { Lock, LockOpen } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { PageHeader, ProgressPips } from "@/components/tor/ui"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 
-const ACCENT = "#FF0033"
+const ACCENT = PALETTE.red
 const AMBER = "#FFB000"
 
 const TRUTH_FRAGMENTS = [
@@ -49,13 +49,12 @@ const TRUTH_FRAGMENTS = [
 ]
 
 export default function FullTruthPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [unlockedFragments, setUnlockedFragments] = useState<string[]>(["tf-01"])
   const [tokenRevealed, setTokenRevealed] = useState(false)
 
   useEffect(() => {
     const gs = getGameState()
-    setSavedClues(gs.clues.map((c) => c.id))
     // Check how many fragments already saved
     const saved = gs.clues.filter((c) => c.id.startsWith("ft-")).length
     if (saved >= 1) setUnlockedFragments(["tf-01", "tf-02"])
@@ -76,7 +75,6 @@ export default function FullTruthPage() {
       status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
 
     // Unlock next fragment
     const idx = TRUTH_FRAGMENTS.findIndex((f) => f.id === frag.id)
@@ -121,10 +119,10 @@ export default function FullTruthPage() {
       <div style={{ background: "#0a0807", border: `1px solid ${AMBER}33`, marginBottom: 26 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", borderBottom: `1px solid ${AMBER}22`, background: `${AMBER}0a` }}>
           <span style={{ width: 6, height: 6, background: AMBER, boxShadow: `0 0 6px ${AMBER}` }} />
-          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: AMBER, letterSpacing: "0.2em", fontWeight: 700 }}>
+          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: AMBER, letterSpacing: "0.12em", fontWeight: 700 }}>
             АНАЛИЗ // ВЕРСИЯ 1.0
           </span>
-          <span style={{ marginLeft: "auto", fontSize: 10, fontFamily: "var(--font-mono)", color: `${AMBER}aa`, letterSpacing: "0.12em" }}>
+          <span style={{ marginLeft: "auto", fontSize: 11, fontFamily: "var(--font-mono)", color: `${AMBER}aa`, letterSpacing: "0.12em" }}>
             UNVERIFIED
           </span>
         </div>
@@ -132,7 +130,7 @@ export default function FullTruthPage() {
           <p style={{ fontSize: 13, color: "#e6e6e6", lineHeight: 1.85, margin: 0, fontFamily: "var(--font-mono)", fontStyle: "italic" }}>
             „Истината не е сложна — шофьорът е и похитителят. Търси човека, който я е качил в колата, не този, който стои зад него. Лора е в стаята, защото NightKiller я е завел там."
           </p>
-          <div style={{ marginTop: 12, fontSize: 10, fontFamily: "var(--font-mono)", color: "#8a8a8a", letterSpacing: "0.05em" }}>
+          <div style={{ marginTop: 12, fontSize: 11, fontFamily: "var(--font-mono)", color: "#8a8a8a", letterSpacing: "0.05em" }}>
             — автоматично генерирано от SYSTEM // NODE-7
           </div>
         </div>
@@ -169,11 +167,11 @@ export default function FullTruthPage() {
                 {/* Body */}
                 <div style={{ flex: 1, padding: "14px 16px", minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                    <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: isUnlocked ? "#a8a8a8" : "#444", letterSpacing: "0.16em" }}>
+                    <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: isUnlocked ? "#a8a8a8" : "#444", letterSpacing: "0.16em" }}>
                       FRAGMENT {String(idx + 1).padStart(2, "0")} / {isUnlocked ? "DECRYPTED" : "LOCKED"}
                     </span>
                     {frag.isBait && isUnlocked && (
-                      <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: AMBER, border: `1px solid ${AMBER}55`, padding: "1px 7px", letterSpacing: "0.12em" }}>
+                      <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: AMBER, border: `1px solid ${AMBER}55`, padding: "1px 7px", letterSpacing: "0.12em" }}>
                         UNVERIFIED
                       </span>
                     )}
@@ -219,7 +217,7 @@ export default function FullTruthPage() {
             style={{ marginTop: 24, background: `${ACCENT}08`, border: `1px solid ${ACCENT}55`, boxShadow: `0 0 22px ${ACCENT}1a` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderBottom: `1px solid ${ACCENT}33`, background: `${ACCENT}0d` }}>
               <span style={{ width: 7, height: 7, background: ACCENT, boxShadow: `0 0 8px ${ACCENT}`, animation: "pulse-glow 2s infinite" }} />
-              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.22em", fontWeight: 700 }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.12em", fontWeight: 700 }}>
                 TOKEN ГЕНЕРИРАН
               </span>
             </div>

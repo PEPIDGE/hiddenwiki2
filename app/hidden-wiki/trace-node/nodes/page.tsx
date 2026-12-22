@@ -1,12 +1,10 @@
-﻿"use client"
+"use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { HackTerminal } from "@/components/tor/hack-terminal"
-import { getGameState, saveGameState, type GameState } from "@/lib/game-state"
+import { motion } from "framer-motion"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = "#A4FF52"
 
 const NODES = [
   { id: "NODE-A", label: "RED ROOM",   x: 18, y: 28, color: "#FF0033", active: true },
@@ -32,10 +30,10 @@ export default function TraceNodesPage() {
     <div style={{ maxWidth: 880, margin: "0 auto" }}>
       <PageHeader title="NODE MAP" accent={ACCENT} kicker="TRACE-NODE // NODE TOPOLOGY" />
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 240px", gap: 2 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 12 }}>
         {/* SVG Map */}
-        <div style={{ padding: 24, border: "1px solid #181818", background: "#020202" }}>
-          <svg viewBox="0 0 100 100" style={{ width: "100%", height: 420 }}>
+        <div style={{ padding: 12, border: "1px solid #181818", background: "#020202" }}>
+          <svg viewBox="0 0 100 100" style={{ width: "100%", height: "clamp(280px, 85cqi, 420px)" }}>
             {/* connections */}
             {CONNECTIONS.map(([a, b], i) => {
               const na = getNode(a); const nb = getNode(b)
@@ -44,7 +42,7 @@ export default function TraceNodesPage() {
               return (
                 <line key={i}
                   x1={na.x} y1={na.y} x2={nb.x} y2={nb.y}
-                  stroke={isHovered ? "#333" : "#181818"}
+                  stroke={isHovered ? "#929792" : "#4b504b"}
                   strokeWidth={isHovered ? "0.5" : "0.3"}
                   strokeDasharray={nb.id === "TRACE" ? "1 1" : undefined}
                 />
@@ -57,7 +55,6 @@ export default function TraceNodesPage() {
                 <g key={node.id}
                   onMouseEnter={() => setHovered(node.id)}
                   onMouseLeave={() => setHovered(null)}
-                  style={{ cursor: "default" }}
                 >
                   <rect
                     x={node.x - 4} y={node.y - 4} width={8} height={8}
@@ -69,7 +66,7 @@ export default function TraceNodesPage() {
                     <circle cx={node.x + 4} cy={node.y - 4} r="1.2" fill={node.color} opacity="0.8" />
                   )}
                   <text x={node.x} y={node.y + 10} textAnchor="middle"
-                    style={{ fontSize: "3px", fill: node.color, fontFamily: "var(--font-mono)", opacity: 0.7 }}>
+                    style={{ fontSize: "3.8px", fill: node.color, fontFamily: "var(--font-mono)", opacity: 1 }}>
                     {node.label}
                   </text>
                   {isHov && (
@@ -104,14 +101,14 @@ export default function TraceNodesPage() {
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                 <div style={{ width: 5, height: 5, background: node.active ? node.color : "#222", flexShrink: 0 }} />
-                <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: node.color, letterSpacing: "0.1em", fontWeight: 700 }}>
+                <span style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: node.color, letterSpacing: "0.1em", fontWeight: 700 }}>
                   {node.id}
                 </span>
               </div>
-              <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#909090", paddingLeft: 13 }}>
+              <div style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: "#909090", paddingLeft: 13 }}>
                 {node.label}
               </div>
-              <div style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: node.active ? "#3f8d3f" : "#5e5e5e", paddingLeft: 13, marginTop: 3, letterSpacing: "0.1em" }}>
+              <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: node.active ? "#3f8d3f" : "#5e5e5e", paddingLeft: 13, marginTop: 3, letterSpacing: "0.1em" }}>
                 {node.active ? "SIGNAL: ACTIVE" : "SIGNAL: PENDING"}
               </div>
             </motion.div>

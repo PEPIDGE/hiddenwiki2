@@ -1,0 +1,100 @@
+.main {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px 20px max(44px, 7vh);
+  background: #060706;
+  overflow: hidden;
+}
+
+.main::before, .main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.main::before {
+  background-image:
+    linear-gradient(#a6d68d11 1px, transparent 1px),
+    linear-gradient(90deg, #a6d68d11 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse, #0003 8%, black 47%, transparent 80%);
+}
+.main::after { background: var(--grain); opacity: .048; }
+.access { width: min(410px, 100%); min-width: 0; }
+.form {
+  text-align: center;
+  margin-top: 17px;
+}
+.form label {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font: 600 12px var(--font-mono);
+  color: var(--primary);
+}
+.form p {
+  margin: 8px 0 22px;
+  font: 400 15px/1.5 var(--font-sans);
+  color: var(--text-2);
+}
+.field {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.field svg { position: absolute; left: 18px; color: var(--text-3); pointer-events: none; }
+.field:focus-within svg { color: var(--primary); }
+.field input, .form button {
+  font: 500 16px var(--font-mono);
+  width: 100%;
+  height: 54px;
+  border-radius: 3px;
+  transition: background .15s, border-color .15s;
+}
+.field input {
+  min-width: 0;
+  padding: 0 16px 0 54px;
+  letter-spacing: .12em;
+  background: #0c0f0b;
+  color: var(--text);
+  caret-color: var(--primary);
+  border: 1px solid var(--line-strong);
+}
+.field input::placeholder { color: var(--text-3); }
+.field input:focus { border-color: var(--primary); outline: none; }
+.field input[aria-invalid="true"] { border-color: #ff6267; }
+.error { margin-top: 12px; color: #ff8386; font-size: 13px; }
+.form button {
+  margin-top: 14px;
+  background: var(--primary);
+  color: #0d1506;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 14px;
+  font-weight: 800;
+}
+.form button:hover:enabled { background: #c4ff91; }
+.form button:disabled { background: #85ca4c; }
+.warning {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin-top: 24px;
+  gap: 9px;
+  text-wrap: balance;
+  color: var(--text-3);
+  font: 400 13px/1.45 var(--font-sans);
+}
+.warning svg { margin-top: 1px; flex-shrink: 0; color: #c6ae77; }
+@media (max-height: 740px) {
+  .access { width: min(364px, 100%); }
+  .form { margin-top: 14px; }
+}

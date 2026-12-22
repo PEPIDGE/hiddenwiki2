@@ -4,26 +4,26 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* TorShell — Dark Web Brutalist Theme */
-  --background: #050505;
-  --foreground: #e8e8e8;
+  color-scheme: dark;
+  --background: #080909;
+  --foreground: #ebedea;
   --card: #0a0a0a;
   --card-foreground: #e8e8e8;
   --popover: #0d0d0d;
   --popover-foreground: #e8e8e8;
-  --primary: #00FF41;
+  --primary: #a4ff52;
   --primary-foreground: #030303;
   --secondary: #111111;
   --secondary-foreground: #d0d0d0;
   --muted: #111111;
   --muted-foreground: #c8c8c8;
-  --accent: #00FF41;
+  --accent: var(--primary);
   --accent-foreground: #030303;
   --destructive: #ff1a1a;
   --destructive-foreground: #030303;
   --border: #222222;
   --input: #111111;
-  --ring: #00FF41;
+  --ring: var(--primary);
   --radius: 0rem;
 
   /* TorShell — three-color palette: green (system), amber (leaks), red (danger) */
@@ -39,28 +39,28 @@
   --panel-border: #222222;
   --scanline-opacity: 0.04;
 
-  /* Neutral UI greys (shell, panels). Colour is kept for state only. */
-  --chrome: #0b0b0c;
-  --surface: #111113;
-  --surface-2: #18181b;
-  --surface-3: #26262b;
-  --line: #222226;
-  --line-strong: #34343a;
-  --text: #ededef;
-  --text-2: #a6a6ad;
-  --text-3: #73737b;
-
-  --font-mono: var(--font-martian), ui-monospace, 'Consolas', monospace;
-  --font-sans: var(--font-martian), ui-monospace, 'Consolas', monospace;
-  --font-display: var(--font-tektur), var(--font-martian), sans-serif;
-  --font-pixel: var(--font-handjet), var(--font-martian), monospace;
+  --chrome: #0d0e0e;
+  --surface: #111212;
+  --surface-2: #191b1a;
+  --surface-3: #282b29;
+  --line: #292c2a;
+  --line-strong: #414640;
+  --text: #f0f2ed;
+  --text-2: #b2b7b2;
+  --text-3: #8d958e;
+  --tint: #a4ff5210;
+  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --font-sans: 'Onest Variable', Arial, sans-serif;
+  --font-display: 'Oswald Variable', Impact, var(--font-sans);
+  --font-pixel: var(--font-display);
 }
 
 @theme inline {
-  --font-mono: var(--font-martian), ui-monospace, 'Consolas', monospace;
-  --font-sans: var(--font-martian), ui-monospace, 'Consolas', monospace;
-  --font-display: var(--font-tektur), var(--font-martian), sans-serif;
-  --font-pixel: var(--font-handjet), var(--font-martian), monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --font-sans: 'Onest Variable', Arial, sans-serif;
+  --font-display: 'Oswald Variable', Impact, var(--font-sans);
+  --font-pixel: var(--font-display);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -103,7 +103,6 @@
 
   h1, h2, h3 {
     font-family: var(--font-display);
-    font-stretch: 112%;
   }
 
   a, button, [role="button"], [role="checkbox"], select {
@@ -152,8 +151,34 @@
   }
 
   ::selection {
-    background: #3a3a41;
-    color: #ffffff;
+    background: var(--primary);
+    color: #080909;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* CSS cursors keep native hit testing and preserve text selection and resize handles. */
+@media (pointer: fine) and (hover: hover) and (forced-colors: none) {
+  html, body { cursor: url('/arrow.svg') 2 2, auto; }
+  a[href], button:enabled, [role="button"], [role="checkbox"], select, summary,
+  [style*="cursor: pointer"], [style*="cursor:pointer"] {
+    cursor: url('/point.svg') 9 2, pointer !important;
+  }
+  input:is([type="text"], [type="password"], [type="search"], :not([type])),
+  textarea, [contenteditable="true"] { cursor: text; }
+  button:disabled { cursor: not-allowed !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 

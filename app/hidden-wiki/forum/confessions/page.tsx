@@ -1,12 +1,12 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import { GlitchText, TypewriterText } from "@/components/tor/glitch-text"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const CONFESSIONS = [
   {
@@ -53,7 +53,7 @@ const CONFESSIONS = [
 
 export default function ForumConfessionsPage() {
   const [revealed, setRevealed] = useState<string[]>([])
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
   const [countdown, setCountdown] = useState<Record<string, number>>({})
 
   const handleReveal = (id: string) => {
@@ -78,7 +78,6 @@ export default function ForumConfessionsPage() {
     if (saved.includes(id)) return
     const gs = getGameState()
     saveGameState(addClue(gs, { id, title: `[CONFESSION] ${cf.id}`, text: cf.clue, sourceRoute: "/forum/confessions", confidence: 3, status: "unverified" }))
-    setSaved((p) => [...p, id])
   }
 
   return (
@@ -96,13 +95,13 @@ export default function ForumConfessionsPage() {
               {/* Header */}
               <div style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #0e0e0e" }}>
                 <div>
-                  <div style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: cf.verified ? `${ACCENT}50` : "#2a2a2a", letterSpacing: "0.15em", marginBottom: 3 }}>{cf.id}</div>
-                  <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#646464" }}>{cf.anon} // {cf.timestamp}</div>
+                  <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: cf.verified ? `${ACCENT}50` : "#2a2a2a", letterSpacing: "0.15em", marginBottom: 3 }}>{cf.id}</div>
+                  <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)" }}>{cf.anon} // {cf.timestamp}</div>
                 </div>
                 {!isRev && (
                   <button onClick={() => handleReveal(cf.id)}
                     disabled={!!cd && cd > 0}
-                    style={{ background: "transparent", border: `1px solid ${cf.verified ? `${ACCENT}35` : "#222"}`, color: cf.verified ? ACCENT : "#5e5e5e", fontFamily: "var(--font-mono)", fontSize: 10, padding: "5px 12px", cursor: "pointer", letterSpacing: "0.1em" }}>
+                    style={{ background: "transparent", border: `1px solid ${cf.verified ? `${ACCENT}35` : "#222"}`, color: cf.verified ? ACCENT : "#5e5e5e", fontFamily: "var(--font-mono)", fontSize: 11, padding: "5px 12px", cursor: "pointer", letterSpacing: "0.1em" }}>
                     {cd && cd > 0 ? `WAIT ${cd}s` : "REVEAL"}
                   </button>
                 )}
@@ -117,11 +116,11 @@ export default function ForumConfessionsPage() {
                     {cf.clue && (
                       <>
                         <div style={{ padding: "8px 12px", background: "#040c07", border: `1px solid ${ACCENT}20`, marginBottom: 8 }}>
-                          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#42946b", marginBottom: 3 }}>УЛИКА</div>
+                          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#42946b", marginBottom: 3 }}>УЛИКА</div>
                           <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT }}>{cf.clue}</div>
                         </div>
                         <button onClick={() => handleSave(cf)} disabled={isSaved}
-                          style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 10, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
+                          style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 11, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
                           {isSaved ? "ЗАПИСАНО" : "ЗАПАЗИ УЛИКА"}
                         </button>
                       </>
@@ -129,7 +128,7 @@ export default function ForumConfessionsPage() {
                   </motion.div>
                 ) : (
                   <div style={{ padding: "14px 16px" }}>
-                    <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#565656", letterSpacing: "0.05em" }}>
+                    <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#565656", letterSpacing: "0.05em" }}>
                       {"█".repeat(48)}
                     </div>
                   </div>

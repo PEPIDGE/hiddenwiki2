@@ -1,5 +1,5 @@
 .system {
-  --green: #00ff41;
+  --green: var(--primary);
   --amber: #ffb000;
   --red: #ff274b;
   --panel: #080b09;

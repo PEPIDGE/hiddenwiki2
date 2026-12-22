@@ -1,10 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { Check, Save } from "lucide-react"
-import { addClue, getGameState, saveGameState } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, addClue, getGameState, saveGameState } from "@/lib/game-state"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 interface SaveCultClueButtonProps {
   clueId: string
@@ -25,11 +24,7 @@ export function SaveCultClueButton({
   confidence,
   compact = false,
 }: SaveCultClueButtonProps) {
-  const [saved, setSaved] = useState(false)
-
-  useEffect(() => {
-    setSaved(getGameState().clues.some((item) => item.id === clueId))
-  }, [clueId])
+  const saved = useSavedClueIds().includes(clueId)
 
   const handleSave = () => {
     if (saved) return
@@ -44,7 +39,6 @@ export function SaveCultClueButton({
     })
 
     saveGameState(updated)
-    setSaved(true)
   }
 
   return (

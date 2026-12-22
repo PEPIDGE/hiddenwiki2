@@ -21,7 +21,7 @@ import {
   SERVICES,
   getService,
 } from "@/lib/blackmarket/catalog";
-import { addClue, getGameState, saveGameState } from "@/lib/game-state";
+import { useSavedClueIds, addClue, getGameState, saveGameState } from "@/lib/game-state";
 import type { MarketMessage } from "@/lib/blackmarket/types";
 import s from "./market.module.css";
 
@@ -533,9 +533,7 @@ function Workbench() {
 function Artifact({ message }: { message: MarketMessage }) {
   const artifact = message.artifact!;
   const id = `bm-artifact-${message.id}`;
-  const [saved, setSaved] = useState(() =>
-    getGameState().clues.some((c) => c.id === id),
-  );
+  const saved = useSavedClueIds().includes(id);
   return (
     <>
       <b>{artifact.title}</b>
@@ -574,7 +572,6 @@ function Artifact({ message }: { message: MarketMessage }) {
                 status: artifact.suspicious ? "suspicious" : "unverified",
               }),
             );
-            setSaved(true);
           }}
         >
           {saved ? "ЗАПАЗЕНО В ДОСИЕТО" : "ЗАПАЗИ КАТО УЛИКА"}
@@ -776,9 +773,7 @@ function Inbox() {
 }
 
 function Archive({ kind }: { kind: "weapons" | "substances" }) {
-  const [saved, setSaved] = useState<string[]>(() =>
-    getGameState().clues.map((c) => c.id),
-  );
+  const saved = useSavedClueIds();
   return (
     <>
       <Head
@@ -838,7 +833,6 @@ function Archive({ kind }: { kind: "weapons" | "substances" }) {
                         "suspicious" in item ? "suspicious" : "unverified",
                     }),
                   );
-                  setSaved((v) => [...v, id]);
                 }}
               >
                 {saved.includes(`bm-${item.id}`)

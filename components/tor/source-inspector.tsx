@@ -401,7 +401,7 @@ export function SourceInspector({ scopeRef, onClose }: SourceInspectorProps) {
   }
 
   return (
-    <section className={s.inspector} data-source-inspector aria-label="Кодът на страницата">
+    <section className={s.inspector} id="page-inspector" data-source-inspector aria-label="Кодът на страницата">
       <div className={s.header}>
         <div className={s.tabs} role="tablist" aria-label="Изглед на кода">
           <button type="button" role="tab" aria-selected={tab === "elements"} data-active={tab === "elements" ? "" : undefined} onClick={() => setTab("elements")}>
@@ -413,7 +413,7 @@ export function SourceInspector({ scopeRef, onClose }: SourceInspectorProps) {
         </div>
 
         {snapshot.error && <div className={s.status}>Safe mode</div>}
-        <button type="button" className={s.copy} onClick={() => void copySource()}>
+        <button type="button" className={s.copy} onClick={() => void copySource()} aria-label={copied ? "Копирано" : "Копирай"}>
           <Copy size={14} />
           <span>{copied ? "Копирано" : "Копирай"}</span>
         </button>

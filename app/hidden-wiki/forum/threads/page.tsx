@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 const THREADS = [
   {
@@ -63,7 +63,7 @@ const THREADS = [
 
 export default function ForumThreadsPage() {
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
 
   const handleSave = (t: typeof THREADS[number]) => {
     if (!t.clue) return
@@ -71,7 +71,6 @@ export default function ForumThreadsPage() {
     if (saved.includes(id)) return
     const gs = getGameState()
     saveGameState(addClue(gs, { id, title: `[THREAD] ${t.title}`, text: t.clue, sourceRoute: "/forum/threads", confidence: 2, status: "unverified" }))
-    setSaved((p) => [...p, id])
   }
 
   return (
@@ -90,12 +89,12 @@ export default function ForumThreadsPage() {
                 style={{ padding: "12px 14px", background: isExp ? `${ACCENT}07` : "#040404", border: `1px solid ${isExp ? `${ACCENT}30` : t.flagged ? `${ACCENT}12` : "#0e0e0e"}`, cursor: "pointer" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
-                    <div style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: t.flagged ? ACCENT : "#5e5e5e", marginBottom: 4 }}>{t.id} // {t.author}</div>
+                    <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: t.flagged ? ACCENT : "#5e5e5e", marginBottom: 4 }}>{t.id} // {t.author}</div>
                     <div style={{ fontSize: 12, fontFamily: "var(--font-mono)", color: isExp ? ACCENT : "#bbbbbb", fontWeight: t.flagged ? 700 : 400 }}>{t.title}</div>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3 }}>
-                    <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#646464" }}>{t.replies} replies</span>
-                    {isSaved && <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: `${ACCENT}60`, border: `1px solid ${ACCENT}20`, padding: "1px 4px" }}>SAVED</span>}
+                    <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)" }}>{t.replies} replies</span>
+                    {isSaved && <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: `${ACCENT}60`, border: `1px solid ${ACCENT}20`, padding: "1px 4px" }}>SAVED</span>}
                   </div>
                 </div>
               </motion.div>
@@ -106,20 +105,20 @@ export default function ForumThreadsPage() {
                     <div style={{ background: "#030a06", border: `1px solid ${ACCENT}18`, borderTop: "none" }}>
                       {t.posts.map((post, pi) => (
                         <div key={post.id} style={{ padding: "10px 16px", borderBottom: pi < t.posts.length - 1 ? "1px solid #0e0e0e" : "none" }}>
-                          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: post.author === t.author ? `${ACCENT}70` : "#2a2a2a", marginBottom: 5 }}>
+                          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: post.author === t.author ? `${ACCENT}70` : "#2a2a2a", marginBottom: 5 }}>
                             {post.author} // {post.time}
                           </div>
-                          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#999999", lineHeight: 1.7 }}>{post.text}</div>
+                          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#999999", lineHeight: 1.7 }}>{post.text}</div>
                         </div>
                       ))}
                       {t.clue && (
                         <div style={{ padding: "10px 16px", borderTop: "1px solid #111" }}>
                           <div style={{ padding: "7px 10px", background: "#040c07", border: `1px solid ${ACCENT}20`, marginBottom: 8 }}>
-                            <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#42946b", marginBottom: 3 }}>ПОТЕНЦИАЛНА УЛИКА</div>
-                            <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT }}>{t.clue}</div>
+                            <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#42946b", marginBottom: 3 }}>ПОТЕНЦИАЛНА УЛИКА</div>
+                            <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT }}>{t.clue}</div>
                           </div>
                           <button onClick={(e) => { e.stopPropagation(); handleSave(t) }} disabled={isSaved}
-                            style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 10, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
+                            style={{ background: "transparent", border: `1px solid ${isSaved ? "#222" : `${ACCENT}40`}`, color: isSaved ? "#5e5e5e" : ACCENT, fontFamily: "var(--font-mono)", fontSize: 11, padding: "6px 16px", cursor: isSaved ? "default" : "pointer" }}>
                             {isSaved ? "ЗАПИСАНО" : "ЗАПАЗИ УЛИКА"}
                           </button>
                         </div>

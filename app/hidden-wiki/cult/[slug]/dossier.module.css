@@ -4,7 +4,7 @@
   --ink-mute: #6c6c6c;
   --line: #1c1c1c;
   --line-strong: #2a2a2a;
-  --sys: #00ff41;
+  --sys: var(--primary);
   max-width: 1180px;
   margin: 0 auto;
   color: var(--ink);

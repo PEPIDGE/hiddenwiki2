@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -34,7 +34,7 @@ function staticFlash(text: string, progress: number): string {
 }
 
 export function HackTerminal({
-  accentColor = "#00FF41",
+  accentColor = "#A4FF52",
   prompt = "root@hidden-wiki:~$",
   bootLines = [],
   commands = [],
@@ -50,11 +50,12 @@ export function HackTerminal({
   const [history, setHistory] = useState<string[]>([])
   const [histIdx, setHistIdx] = useState(-1)
   const [decrypting, setDecrypting] = useState(false)
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const outputRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+    const log = outputRef.current
+    if (log) log.scrollTop = log.scrollHeight
   }, [lines, booting])
 
   // Boot sequence
@@ -172,7 +173,7 @@ export function HackTerminal({
     input: accentColor,
     error: "#FF3333",
     success: accentColor,
-    info: "#444",
+    info: "#9aa49c",
   }
 
   return (
@@ -180,7 +181,7 @@ export function HackTerminal({
       onClick={() => inputRef.current?.focus()}
       style={{
         background: "#020202",
-        border: "1px solid #181818",
+        border: "1px solid var(--line-strong)",
         borderTop: `2px solid ${accentColor}30`,
         height,
         display: "flex",
@@ -194,7 +195,7 @@ export function HackTerminal({
       <div style={{
         padding: "6px 12px",
         borderBottom: "1px solid #111",
-        background: "#030303",
+        background: "var(--surface)",
         display: "flex",
         alignItems: "center",
         gap: 8,
@@ -204,7 +205,7 @@ export function HackTerminal({
           <div style={{ width: 7, height: 7, background: "#1a1a1a", border: "1px solid #222" }} />
           <div style={{ width: 7, height: 7, background: `${accentColor}30`, border: `1px solid ${accentColor}40` }} />
         </div>
-        <span style={{ fontSize: 9.5, color: "#646464", letterSpacing: "0.2em", flex: 1, textAlign: "center" }}>
+        <span style={{ fontSize: 11, color: "#9aa49c", letterSpacing: "0.2em", flex: 1, textAlign: "center" }}>
           TERMINAL — {id.toUpperCase()}
         </span>
         <AnimatePresence>
@@ -213,7 +214,7 @@ export function HackTerminal({
               initial={{ opacity: 0 }}
               animate={{ opacity: [0.4, 1, 0.4] }}
               transition={{ repeat: Infinity, duration: 0.8 }}
-              style={{ fontSize: 9.5, color: "#FF6B00", letterSpacing: "0.1em" }}
+              style={{ fontSize: 11, color: "#FF6B00", letterSpacing: "0.1em" }}
             >
               PROCESSING...
             </motion.span>
@@ -222,12 +223,12 @@ export function HackTerminal({
       </div>
 
       {/* Output area */}
-      <div style={{ flex: 1, overflowY: "auto", padding: "10px 14px", display: "flex", flexDirection: "column", gap: 1 }}>
+      <div ref={outputRef} role="log" style={{ flex: 1, overflowY: "auto", overflowWrap: "anywhere", padding: "10px 14px", display: "flex", flexDirection: "column", gap: 1 }}>
         {booting && (
           <motion.div
             animate={{ opacity: [0.3, 1, 0.3] }}
             transition={{ repeat: Infinity, duration: 1.2 }}
-            style={{ fontSize: 10, color: "#646464", letterSpacing: "0.1em" }}
+            style={{ fontSize: 11, color: "#9aa49c", letterSpacing: "0.1em" }}
           >
             INITIALIZING...
           </motion.div>
@@ -236,7 +237,7 @@ export function HackTerminal({
           <div
             key={i}
             style={{
-              fontSize: 11,
+              fontSize: 13,
               color: typeColor[line.type] || "#909090",
               lineHeight: 1.7,
               letterSpacing: "0.04em",
@@ -248,20 +249,19 @@ export function HackTerminal({
             {line.text}
           </div>
         ))}
-        <div ref={bottomRef} />
       </div>
 
       {/* Input row */}
       {!booting && (
         <form onSubmit={handleSubmit} style={{
-          borderTop: "1px solid #0e0e0e",
-          padding: "8px 14px",
+          borderTop: "1px solid var(--line)",
+          padding: "14px",
           display: "flex",
           alignItems: "center",
           gap: 8,
           background: "#020202",
         }}>
-          <span style={{ fontSize: 11, color: `${accentColor}70`, whiteSpace: "nowrap", letterSpacing: "0.02em" }}>
+          <span style={{ fontSize: 13, color: accentColor, whiteSpace: "nowrap", letterSpacing: "0.02em" }}>
             {prompt}
           </span>
           <input
@@ -269,17 +269,18 @@ export function HackTerminal({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            placeholder="help"
             autoComplete="off"
             spellCheck={false}
-            autoFocus
+            aria-label="Команда"
             style={{
-              flex: 1,
+              minWidth: 0, flex: 1,
               background: "transparent",
               border: "none",
               outline: "none",
               color: accentColor,
               fontFamily: "var(--font-mono)",
-              fontSize: 11,
+              fontSize: 13,
               letterSpacing: "0.04em",
               caretColor: accentColor,
             }}

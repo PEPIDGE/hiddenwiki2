@@ -1,11 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { useState } from "react"
+import { Check, ChevronDown, Bookmark, TriangleAlert } from "lucide-react"
+import s from "./events.module.css"
+import { useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
-
-const ACCENT = "#00FF41"
 
 const ORGS = [
   {
@@ -66,12 +65,8 @@ const ORGS = [
 ]
 
 export default function EventsPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [expanded, setExpanded] = useState<string | null>(null)
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (org: typeof ORGS[number]) => {
     const id = `events-org-${org.id}`
@@ -83,73 +78,58 @@ export default function EventsPage() {
       confidence: org.warning ? 4 : 2, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   return (
-    <div style={{ maxWidth: 920, margin: "0 auto" }}>
+    <div className={s.page}>
       <PageHeader
-        title="EVENTS"
-        accent={ACCENT}
-        kicker="EVENTS // ORGANIZATIONS & FRONTS"
-        intro={
-          <>
-            Организации и техните публични fronts. <span style={{ color: ACCENT }}>Огледален преход</span> е събитие с три секти — ключова точка в случая с Лора Костова.
-          </>
-        }
+        title="Events"
+        accent="var(--primary)"
+        site="events"
+        intro="Провери кой стои зад събитията. Три секти участват в „Огледален преход“ – ключова следа по случая с Лора Костова."
       />
-
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {ORGS.map((org, i) => {
+      <div className={s.organizations}>
+        {ORGS.map((org) => {
           const isExpanded = expanded === org.id
           const isSaved = savedClues.includes(`events-org-${org.id}`)
           return (
-            <motion.div key={org.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
-              <div style={{ background: "#090909", border: `1px solid ${org.warning ? "#1a0500" : "#141414"}`, position: "relative" }}>
-                {org.warning && <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 2, background: ACCENT, opacity: 0.4 }} />}
-                <div style={{ padding: "14px 18px", cursor: "pointer", display: "flex", alignItems: "flex-start", gap: 12 }}
-                  onClick={() => setExpanded(isExpanded ? null : org.id)}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 6 }}>
-                      <span style={{ fontSize: 9, fontFamily: "var(--font-mono)", color: org.warning ? ACCENT : "#909090", border: `1px solid ${org.warning ? ACCENT + "30" : "#222"}`, padding: "1px 6px", letterSpacing: "0.12em" }}>{org.type}</span>
-                      {org.warning && <span style={{ fontSize: 9, color: "#FF0033", fontFamily: "var(--font-mono)" }}>⚠</span>}
-                    </div>
-                    <div style={{ fontSize: 14, fontFamily: "var(--font-mono)", color: org.warning ? "#e0d0c0" : "#c0c0c0", fontWeight: 600, marginBottom: 4 }}>
-                      {org.publicName}
-                    </div>
-                    <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#909090" }}>
-                      <span style={{ color: "#727272" }}>Реална организация: </span>
-                      <span style={{ color: org.warning ? ACCENT : "#999999" }}>{org.realName}</span>
-                    </div>
+            <article key={org.id} className={s.org}>
+              <button
+                type="button"
+                className={s.heading}
+                aria-expanded={isExpanded}
+                aria-controls={org.id}
+                onClick={() => setExpanded(isExpanded ? null : org.id)}
+              >
+                <span>
+                  <span className={s.type}>
+                    {org.warning && <TriangleAlert size={14} aria-label="Внимание" />}
+                    {org.type}
+                  </span>
+                  <strong>{org.publicName}</strong>
+                  <span className={s.real}>Реална организация · {org.realName}</span>
+                </span>
+                {isSaved && <Check size={18} className={s.saved} aria-label="Запазено" />}
+                <ChevronDown size={20} aria-hidden />
+              </button>
+              <div id={org.id} hidden={!isExpanded} className={s.details}>
+                <dl>
+                  <div>
+                    <dt>Събития</dt>
+                    {org.events.map((event) => <dd key={event}>{event}</dd>)}
                   </div>
-                  <span style={{ fontSize: 10, color: "#727272", fontFamily: "var(--font-mono)", flexShrink: 0 }}>{isExpanded ? "▲" : "▼"}</span>
-                </div>
-                {isExpanded && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-                    style={{ borderTop: "1px solid #141414", padding: "14px 18px" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
-                      <div>
-                        <div style={{ fontSize: 10, color: "#727272", fontFamily: "var(--font-mono)", marginBottom: 4, letterSpacing: "0.1em" }}>СЪБИТИЯ</div>
-                        {org.events.map((e) => <div key={e} style={{ fontSize: 10, color: "#cccccc", fontFamily: "var(--font-mono)", marginBottom: 2 }}>{e}</div>)}
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 10, color: "#727272", fontFamily: "var(--font-mono)", marginBottom: 4, letterSpacing: "0.1em" }}>КОНТАКТ</div>
-                        <div style={{ fontSize: 10, color: "#bbbbbb", fontFamily: "var(--font-mono)" }}>{org.contact}</div>
-                        <div style={{ fontSize: 10, color: "#909090", fontFamily: "var(--font-mono)", marginTop: 4 }}>{org.website}</div>
-                      </div>
-                    </div>
-                    <div style={{ padding: "8px 12px", background: "#0a0300", border: `1px solid ${ACCENT}15`, marginBottom: 10, fontSize: 10, color: "#c0c0c0", fontFamily: "var(--font-mono)", lineHeight: 1.6 }}>
-                      {org.clue}
-                    </div>
-                    <button onClick={() => handleSave(org)}
-                      style={{ padding: "4px 14px", fontSize: 10, fontFamily: "var(--font-mono)", letterSpacing: "0.1em", background: isSaved ? `${ACCENT}18` : "#111", color: isSaved ? ACCENT : "#aaaaaa", border: `1px solid ${isSaved ? ACCENT + "50" : "#222"}`, cursor: "pointer" }}>
-                      {isSaved ? "✓ SAVED" : "SAVE CLUE"}
-                    </button>
-                  </motion.div>
-                )}
+                  <div>
+                    <dt>Контакт</dt>
+                    <dd>{org.contact}</dd>
+                    <dd>{org.website}</dd>
+                  </div>
+                </dl>
+                <p>{org.clue}</p>
+                <button type="button" disabled={isSaved} onClick={() => handleSave(org)}>
+                  {isSaved ? <><Check size={16} />Запазено</> : <><Bookmark size={16} />Запази улика</>}
+                </button>
               </div>
-            </motion.div>
+            </article>
           )
         })}
       </div>

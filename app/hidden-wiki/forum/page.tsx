@@ -1,12 +1,12 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 import s from "./forum.module.css"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 
 const THREADS = [
@@ -67,12 +67,8 @@ const THREADS = [
 ]
 
 export default function ForumPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [expanded, setExpanded] = useState<string | null>(null)
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (thread: typeof THREADS[number]) => {
     if (!thread.clue) return
@@ -88,7 +84,6 @@ export default function ForumPage() {
       status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const flagged = THREADS.filter((t) => t.flagged).length
@@ -97,12 +92,13 @@ export default function ForumPage() {
     <div className={s.page}>
       <PageHeader
         title="FORUM"
+        site="forum"
         accent={ACCENT}
         kicker="FORUM — ANONYMOUS BOARD // NODE: FRM-ANON"
-        intro="Анонимна дъска. Три нишки са маркирани като потенциално верифицируеми. Останалите може да са decoy posts."
+        intro="Маркираните теми съдържат улики. Провери твърденията на анонимните автори, преди да им се довериш."
         aside={
           <span className="hw-count">
-            {THREADS.length} THREADS / {flagged} FLAGGED
+            {THREADS.length} ТЕМИ / {flagged} МАРКИРАНИ
           </span>
         }
       />
@@ -110,8 +106,8 @@ export default function ForumPage() {
       <div className={s.board}>
         <div className={s.head}>
           <span>ID</span>
-          <span>THREAD</span>
-          <span>REPLIES</span>
+          <span>ТЕМА</span>
+          <span>ОТГОВОРИ</span>
         </div>
 
         {THREADS.map((thread, i) => {
@@ -130,6 +126,7 @@ export default function ForumPage() {
                 type="button"
                 className={s.row}
                 data-flagged={thread.flagged ? "" : undefined}
+                aria-expanded={isExpanded}
                 data-open={isExpanded ? "" : undefined}
                 onClick={() => setExpanded(isExpanded ? null : thread.id)}
               >

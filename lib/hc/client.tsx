@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -54,6 +55,7 @@ export function HcProvider({ children }: { children: ReactNode }) {
   const onLoginPage = pathname.startsWith("/login")
 
   const [ready, setReady] = useState(false)
+  const signingOut = useRef(false)
   const [player, setPlayer] = useState<PublicPlayerState | null>(null)
   const [tasks, setTasks] = useState<PublicTask[]>([])
 
@@ -78,11 +80,14 @@ export function HcProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (onLoginPage || ready) return
+    // Clearing ready during logout must not start a second redirect from /api/hc/state.
+    if (onLoginPage || ready || signingOut.current) return
     refresh()
   }, [onLoginPage, ready, refresh])
 
   const logout = useCallback(async () => {
+    if (signingOut.current) return
+    signingOut.current = true
     flushGameState()
     await postJson("/api/hc/logout", {}).catch(() => null)
     clearGameState()

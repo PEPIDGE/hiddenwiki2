@@ -4,10 +4,10 @@ import { useState, useEffect, Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#FFB000"
+const ACCENT = PALETTE.amber
 
 type Photo = {
   id: string
@@ -184,10 +184,10 @@ function PhotoCard({ photo, isSaved, onSave, highlight = false }: {
         <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(90deg, transparent 0px, transparent 3px, ${photo.bg}88 3px, ${photo.bg}88 4px)`, opacity: 0.3 }} />
         <div style={{ position: "absolute", inset: 0, backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E")`, opacity: 0.6 }} />
         <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.7) 100%)" }} />
-        <div style={{ position: "absolute", top: 8, left: 8, fontSize: 10, fontFamily: "var(--font-mono)", color: "#ffffffaa", letterSpacing: "0.12em" }}>{photo.id}</div>
-        <div style={{ position: "absolute", bottom: 8, left: 8, fontSize: 10, fontFamily: "var(--font-mono)", color: "#ffffff88", letterSpacing: "0.04em" }}>{photo.date}</div>
+        <div style={{ position: "absolute", top: 8, left: 8, fontSize: 11, fontFamily: "var(--font-mono)", color: "#ffffffaa", letterSpacing: "0.12em" }}>{photo.id}</div>
+        <div style={{ position: "absolute", bottom: 8, left: 8, fontSize: 11, fontFamily: "var(--font-mono)", color: "#ffffff88", letterSpacing: "0.04em" }}>{photo.date}</div>
         {isSaved && (
-          <div style={{ position: "absolute", top: 8, right: 8, fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.08em" }}>✓ SAVED</div>
+          <div style={{ position: "absolute", top: 8, right: 8, fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.08em" }}>✓ SAVED</div>
         )}
       </div>
 
@@ -206,7 +206,7 @@ function PhotoCard({ photo, isSaved, onSave, highlight = false }: {
           style={{
             alignSelf: "flex-start",
             padding: "5px 13px",
-            fontSize: 10,
+            fontSize: 11,
             fontFamily: "var(--font-mono)",
             letterSpacing: "0.12em",
             background: isSaved ? `${ACCENT}22` : "rgba(0,0,0,0.75)",
@@ -255,7 +255,7 @@ function FolderCard({ folder, onClick }: { folder: Folder; onClick: () => void }
         </svg>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: folder.color, letterSpacing: "0.06em", fontWeight: 600, lineHeight: 1.45, overflowWrap: "anywhere" }}>{folder.label}</div>
-          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", marginTop: 3 }}>
+          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", marginTop: 3 }}>
             {isEmpty ? "ЗАКЛЮЧЕНА" : `${folder.photos.length} ФАЙЛ${folder.photos.length !== 1 ? "А" : ""}`}
           </div>
         </div>
@@ -271,14 +271,14 @@ function FolderCard({ folder, onClick }: { folder: Folder; onClick: () => void }
             </div>
           ))}
           {folder.photos.length > 3 && (
-            <div style={{ width: 28, height: 28, background: "#111", border: "1px solid #1a1a1a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a" }}>
+            <div style={{ width: 28, height: 28, background: "#111", border: "1px solid #1a1a1a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a" }}>
               +{folder.photos.length - 3}
             </div>
           )}
         </div>
       )}
       {isEmpty && (
-        <div style={{ fontSize: 9.5, fontFamily: "var(--font-mono)", color: "#FF444460", letterSpacing: "0.1em" }}>ACCESS DENIED</div>
+        <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#FF444460", letterSpacing: "0.1em" }}>ACCESS DENIED</div>
       )}
     </motion.div>
   )
@@ -289,7 +289,7 @@ const ARCHIVE_PATH = "/hidden-wiki/leaks/archive"
 function LeaksArchiveInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [highlightId, setHighlightId] = useState<string | null>(null)
 
   const folderParam = searchParams.get("folder")
@@ -302,10 +302,6 @@ function LeaksArchiveInner() {
 
   const openFolder = folderParam ?? folderFromClue
   const activeFolder = ARCHIVE_FOLDERS.find((f) => f.id === openFolder) ?? null
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   // When arriving via a clue link, scroll to and highlight the photo.
   useEffect(() => {
@@ -332,7 +328,6 @@ function LeaksArchiveInner() {
       confidence: 3, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((prev) => [...prev, id])
   }
 
   const openFolderRoute = (id: string) => router.push(`${ARCHIVE_PATH}?folder=${id}`)

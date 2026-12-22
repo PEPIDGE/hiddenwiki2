@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion } from "framer-motion"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
+import records from "@/components/tor/records.module.css"
 import Link from "next/link"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 
 // Guest list showing 3 cults at Ogledalen Prehod event
 const EVENTS_GUESTS = [
@@ -71,12 +72,8 @@ const ORG_COLORS: Record<string, string> = {
 }
 
 export default function EventsGuestbookPage() {
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [expanded, setExpanded] = useState<string>("EV-OGL-01")
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (ev: typeof EVENTS_GUESTS[number], suffix = "event") => {
     const id = `guestbook-${ev.eventId}-${suffix}`
@@ -88,7 +85,6 @@ export default function EventsGuestbookPage() {
       confidence: ev.warning ? 4 : 2, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const handleSaveGuest = (ev: typeof EVENTS_GUESTS[number], guestName: string, note: string) => {
@@ -101,7 +97,6 @@ export default function EventsGuestbookPage() {
       confidence: 4, status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   return (
@@ -109,7 +104,9 @@ export default function EventsGuestbookPage() {
       <PageHeader title="GUESTBOOK" accent={ACCENT} kicker="EVENTS // GUESTBOOK" />
       <div style={{ marginBottom: 22, padding: 18, border: "1px solid #444b31", background: "#14190e", fontSize: 11, color: "#beca9f" }}>
         <b>ПОВРЕДЕНО КОПИЕ / СЛУЖЕБЕН ОПИС</b>
+        <div className={records.tableWrap}>
         <table style={{ width: "100%", textAlign: "left", margin: "14px 0", lineHeight: 2 }}><thead><tr><th>Организация</th><th>Поле</th><th>Съдържание</th></tr></thead><tbody><tr><td>Огледален преход</td><td>Вход / час</td><td>[ЗАЛИЧЕНО]</td></tr><tr><td>Първия закон</td><td>Отговорник</td><td>[РЕДАКТИРАНО]</td></tr><tr><td>Белия прилив</td><td>Покани</td><td>[СКРИТО]</td></tr></tbody></table>
+        </div>
         Копирай PAGE CODE в долната част и го изпрати на <Link href="/hidden-wiki/blackmarket/services/pageghost" style={{ color: "#d5e78b" }}>PageGhost ↗</Link> за възстановяване на архивната версия.
       </div>
 
@@ -122,7 +119,7 @@ export default function EventsGuestbookPage() {
       <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap" }}>
         {EVENTS_GUESTS.map((ev) => (
           <button key={ev.eventId} onClick={() => setExpanded(ev.eventId)}
-            style={{ padding: "5px 12px", fontSize: 10, fontFamily: "var(--font-mono)", background: expanded === ev.eventId ? `${ACCENT}22` : "#0d0d0d", color: expanded === ev.eventId ? ACCENT : "#999999", border: `1px solid ${expanded === ev.eventId ? ACCENT + "50" : "#1e1e1e"}`, cursor: "pointer", letterSpacing: "0.08em" }}>
+            style={{ padding: "5px 12px", fontSize: 11, fontFamily: "var(--font-mono)", background: expanded === ev.eventId ? `${ACCENT}22` : "#0d0d0d", color: expanded === ev.eventId ? ACCENT : "#999999", border: `1px solid ${expanded === ev.eventId ? ACCENT + "50" : "#1e1e1e"}`, cursor: "pointer", letterSpacing: "0.08em" }}>
             {ev.eventId}
           </button>
         ))}
@@ -131,25 +128,26 @@ export default function EventsGuestbookPage() {
       {EVENTS_GUESTS.filter((ev) => ev.eventId === expanded).map((ev) => (
         <motion.div key={ev.eventId} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <div style={{ padding: "14px 18px", background: "#090909", border: `1px solid ${ev.warning ? ACCENT + "20" : "#1a1a1a"}`, marginBottom: 12 }}>
-            <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ev.warning ? ACCENT : "#909090", letterSpacing: "0.15em", marginBottom: 6 }}>
+            <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ev.warning ? ACCENT : "#909090", letterSpacing: "0.15em", marginBottom: 6 }}>
               {ev.eventId} {ev.warning && "⚠"}
             </div>
             <div style={{ fontSize: 15, fontFamily: "var(--font-mono)", color: "#e0e0e0", fontWeight: 700, marginBottom: 4 }}>{ev.eventName}</div>
-            <div style={{ fontSize: 10, color: "#999999", fontFamily: "var(--font-mono)", marginBottom: 12 }}>📍 {ev.location}</div>
-            <div style={{ padding: "8px 12px", background: "#0a0300", border: `1px solid ${ACCENT}15`, marginBottom: 12, fontSize: 10, color: "#c0c0c0", fontFamily: "var(--font-mono)", lineHeight: 1.6 }}>
+            <div style={{ fontSize: 11, color: "#999999", fontFamily: "var(--font-mono)", marginBottom: 12 }}>📍 {ev.location}</div>
+            <div style={{ padding: "8px 12px", background: "#0a0300", border: `1px solid ${ACCENT}15`, marginBottom: 12, fontSize: 11, color: "#c0c0c0", fontFamily: "var(--font-mono)", lineHeight: 1.6 }}>
               {ev.clue}
             </div>
             <button onClick={() => handleSave(ev)}
-              style={{ padding: "4px 14px", fontSize: 10, fontFamily: "var(--font-mono)", background: savedClues.includes(`guestbook-${ev.eventId}-event`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`guestbook-${ev.eventId}-event`) ? ACCENT : "#aaaaaa", border: `1px solid ${savedClues.includes(`guestbook-${ev.eventId}-event`) ? ACCENT + "50" : "#222"}`, cursor: "pointer" }}>
+              style={{ padding: "4px 14px", fontSize: 11, fontFamily: "var(--font-mono)", background: savedClues.includes(`guestbook-${ev.eventId}-event`) ? `${ACCENT}18` : "#111", color: savedClues.includes(`guestbook-${ev.eventId}-event`) ? ACCENT : "#aaaaaa", border: `1px solid ${savedClues.includes(`guestbook-${ev.eventId}-event`) ? ACCENT + "50" : "#222"}`, cursor: "pointer" }}>
               {savedClues.includes(`guestbook-${ev.eventId}-event`) ? "✓ SAVED" : "SAVE EVENT CLUE"}
             </button>
           </div>
 
+          <div className={records.tableWrap}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid #222" }}>
                 {["ИМЕ", "ОРГАНИЗАЦИЯ", "СТАТУС", "БЕЛЕЖКИ", ""].map((h) => (
-                  <th key={h} style={{ padding: "7px 10px", fontSize: 10, fontFamily: "var(--font-mono)", color: "#727272", letterSpacing: "0.12em", textAlign: "left" }}>{h}</th>
+                  <th key={h} style={{ padding: "7px 10px", fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", letterSpacing: "0.12em", textAlign: "left" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -158,17 +156,17 @@ export default function EventsGuestbookPage() {
                 <tr key={g.name} style={{ borderBottom: "1px solid #131313", background: (g as any).key ? "#0d0000" : "transparent" }}>
                   <td style={{ padding: "9px 10px" }}>
                     <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: (g as any).key ? "#FF0033" : "#d0d0d0", fontWeight: (g as any).key ? 700 : 400 }}>{g.name}</span>
-                    {(g as any).key && <span style={{ marginLeft: 6, fontSize: 9, color: "#FF0033", border: "1px solid #FF003340", padding: "1px 4px" }}>KEY</span>}
+                    {(g as any).key && <span style={{ marginLeft: 6, fontSize: 11, color: "#FF0033", border: "1px solid #FF003340", padding: "1px 4px" }}>KEY</span>}
                   </td>
                   <td style={{ padding: "9px 10px" }}>
-                    <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ORG_COLORS[g.org] || "#999999" }}>{g.org}</span>
+                    <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ORG_COLORS[g.org] || "#999999" }}>{g.org}</span>
                   </td>
-                  <td style={{ padding: "9px 10px", fontSize: 10, color: g.status === "НЕИЗВЕСТЕН" ? "#FF0033" : "#cccccc", fontFamily: "var(--font-mono)" }}>{g.status}</td>
-                  <td style={{ padding: "9px 10px", fontSize: 10, color: (g as any).key ? ACCENT : "#999999", fontFamily: "var(--font-mono)", maxWidth: 220 }}>{g.note}</td>
+                  <td style={{ padding: "9px 10px", fontSize: 11, color: g.status === "НЕИЗВЕСТЕН" ? "#FF0033" : "#cccccc", fontFamily: "var(--font-mono)" }}>{g.status}</td>
+                  <td style={{ padding: "9px 10px", fontSize: 11, color: (g as any).key ? ACCENT : "#999999", fontFamily: "var(--font-mono)", maxWidth: 220 }}>{g.note}</td>
                   <td style={{ padding: "9px 10px" }}>
                     {(g as any).key && (
                       <button onClick={() => handleSaveGuest(ev, g.name, g.note)}
-                        style={{ padding: "2px 8px", fontSize: 9, fontFamily: "var(--font-mono)", background: savedClues.includes(`guestbook-${ev.eventId}-guest-${g.name.replace(/\s/g, "_")}`) ? `${ACCENT}18` : "#0d0d0d", color: savedClues.includes(`guestbook-${ev.eventId}-guest-${g.name.replace(/\s/g, "_")}`) ? ACCENT : "#909090", border: "1px solid #222", cursor: "pointer" }}>
+                        style={{ padding: "2px 8px", fontSize: 11, fontFamily: "var(--font-mono)", background: savedClues.includes(`guestbook-${ev.eventId}-guest-${g.name.replace(/\s/g, "_")}`) ? `${ACCENT}18` : "#0d0d0d", color: savedClues.includes(`guestbook-${ev.eventId}-guest-${g.name.replace(/\s/g, "_")}`) ? ACCENT : "#909090", border: "1px solid #222", cursor: "pointer" }}>
                         {savedClues.includes(`guestbook-${ev.eventId}-guest-${g.name.replace(/\s/g, "_")}`) ? "✓" : "SAVE"}
                       </button>
                     )}
@@ -177,6 +175,7 @@ export default function EventsGuestbookPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </motion.div>
       ))}
     </div>

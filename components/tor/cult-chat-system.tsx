@@ -12,7 +12,7 @@ import {
   type CultChatConversation,
   type CultChatMessage,
 } from "@/lib/cult-chats"
-import { addClue, getGameState, saveGameState } from "@/lib/game-state"
+import { useSavedClueIds, addClue, getGameState, saveGameState } from "@/lib/game-state"
 import s from "./cult-chat-system.module.css"
 
 const BROTHERHOOD = "bratstvoto-na-tretoto-probuzhdane"
@@ -39,7 +39,7 @@ export function CultChatSystem({ cultName, cultSlug, sourceRoute }: Props) {
   const [loginError, setLoginError] = useState("")
   const [activeId, setActiveId] = useState(archive.conversations[0]?.id ?? "")
   const [view, setView] = useState<View>("chats")
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
   const [recovered, setRecovered] = useState<string[]>([])
   const [recovering, setRecovering] = useState(false)
   const [recoveryProgress, setRecoveryProgress] = useState(0)
@@ -53,7 +53,6 @@ export function CultChatSystem({ cultName, cultSlug, sourceRoute }: Props) {
 
   useEffect(() => {
     const gs = getGameState()
-    setSaved(gs.clues.map((clue) => clue.id))
     setRecovered(archive.conversations.filter((conversation) => gs.tokens[`chat-recovered-${cultSlug}-${conversation.id}`]).map((conversation) => conversation.id))
     setVaultUnlocked(Boolean(gs.tokens["cult-call-vault-unlocked"]))
     setLoggedIn(false)
@@ -87,7 +86,6 @@ export function CultChatSystem({ cultName, cultSlug, sourceRoute }: Props) {
       confidence: message.highlighted ? 5 : 3,
       status: "unverified",
     }))
-    setSaved((current) => [...current, id])
   }
 
   function saveCall(call: CultCallEntry) {
@@ -101,7 +99,6 @@ export function CultChatSystem({ cultName, cultSlug, sourceRoute }: Props) {
       confidence: call.flagged ? 5 : 3,
       status: "unverified",
     }))
-    setSaved((current) => [...current, id])
   }
 
   function saveGpsToken() {
@@ -116,7 +113,6 @@ export function CultChatSystem({ cultName, cultSlug, sourceRoute }: Props) {
       confidence: 2,
       status: "suspicious",
     }))
-    setSaved((current) => [...current, id])
   }
 
   async function runCredentialCrack() {

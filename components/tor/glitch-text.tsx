@@ -26,6 +26,8 @@ export function GlitchText({
   const CORRUPT_CHARS = "█▓▒░▄▀■□▪▫◾◽▮▯"
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let corrupt: ReturnType<typeof setInterval> | undefined
     const corruptString = (s: string) =>
       s.split("").map((c) => {
         if (c === " ") return c
@@ -37,7 +39,7 @@ export function GlitchText({
       timerRef.current = setTimeout(() => {
         setGlitching(true)
         let frames = 0
-        const corrupt = setInterval(() => {
+        corrupt = setInterval(() => {
           setCorruptedText(corruptString(text))
           frames++
           if (frames > 6) {
@@ -50,7 +52,10 @@ export function GlitchText({
       }, intervalMap[intensity] + Math.random() * 3000)
     }
     schedule()
-    return () => { if (timerRef.current) clearTimeout(timerRef.current) }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+      clearInterval(corrupt)
+    }
   }, [text, intensity])
 
   return (

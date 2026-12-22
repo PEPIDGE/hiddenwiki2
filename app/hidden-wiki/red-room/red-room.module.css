@@ -190,3 +190,15 @@
 .cta:hover i {
   transform: translateX(6px);
 }
+@container page (max-width: 580px) {
+  .signal { display: none; }
+  .wm { font-size: clamp(11px, 3.3cqi, 16px); top: 16px; }
+  .wmLeft { left: 18px; }
+  .wmRight { right: 18px; }
+  .corner { width: 14px; height: 14px; }
+  .monitorBar { gap: 8px; padding: 10px; font-size: 10px; }
+  .viewers { font-size: 16px; }
+  .monitorFoot { flex-wrap: wrap; gap: 8px; padding-inline: 10px; font-size: 10px; }
+  .cta { padding: 16px; }
+  .cta span { font-size: 18px; }
+}

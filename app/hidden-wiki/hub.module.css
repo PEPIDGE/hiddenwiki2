@@ -1,135 +1,145 @@
 .page {
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
+  container: directory / inline-size;
 }
-
-/* ---------- boot terminal (once per session) ---------- */
-.term {
-  display: block;
-  width: 100%;
-  max-width: 680px;
-  margin: 8vh auto 0;
-  padding: 0;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-}
-.termBody {
-  min-height: 236px;
-  padding: 22px 24px 18px;
-}
-.line {
-  font-size: 13px;
-  line-height: 2;
-  color: var(--text-3);
-  white-space: pre-wrap;
-}
-.line[data-strong] {
-  color: var(--text);
-}
-.cursor {
-  color: var(--text-2);
-  font-size: 13px;
-  animation: hub-blink 1s steps(2, jump-none) infinite;
-}
-@keyframes hub-blink {
-  50% {
-    opacity: 0;
-  }
-}
-.skip {
-  padding: 12px 24px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-/* ---------- hero ---------- */
-.hero {
-  padding: 8px 0 28px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid var(--line);
-}
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 800;
-  font-size: clamp(2.4rem, 5vw, 3.6rem);
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.lead {
-  margin: 14px 0 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-
-/* ---------- site cards ---------- */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-  gap: 12px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 150px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  text-decoration: none;
-  transition: border-color 0.15s, background 0.15s;
-}
-.card:hover {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-}
-.cardTop {
+.toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: auto;
-  padding-bottom: 18px;
+  gap: 12px;
+  padding: clamp(20px, 2.45cqi, 32px) 0 16px;
 }
-.icon {
+.toolbar h2 {
+  font: 650 21px/1.3 var(--font-sans);
+  letter-spacing: -.025em;
+}
+.total { font: 500 13px var(--font-mono); color: var(--text-3); }
+.views {
+  margin-left: auto;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.views button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 34px;
+  color: var(--text-3);
+}
+.views button:hover { color: var(--text); }
+.views button[aria-pressed="true"] { color: var(--primary); background: var(--surface-2); }
+.views button + button { border-left: 1px solid var(--line); }
+
+.grid {
+  display: grid;
+  gap: clamp(10px, 1.25cqi, 16px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #101111;
+  padding: 14px clamp(14px, 1.7cqi, 22px) 16px;
+  transition: background .18s, border-color .18s;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: .035;
+  z-index: -1;
+}
+.index, .arrow {
+  position: absolute;
+  top: 16px;
+  color: var(--text-3);
+  transition: color .18s, transform .18s;
+}
+.index { left: 17px; font-size: 12px; }
+.arrow { right: 16px; }
+.art {
+  display: block;
+  align-self: center;
+  width: clamp(92px, min(11.6cqi, 13.8vh), 146px);
+  aspect-ratio: 1;
+
+  margin-bottom: 8px;
+  mix-blend-mode: screen;
+  opacity: .82;
+  transition: opacity .2s, transform .3s;
+}
+.copy h3 {
+  font: 650 clamp(18px, 2cqi, 24px)/1.25 var(--font-sans);
+  letter-spacing: -.03em;
+}
+.copy p {
+  margin: 4px 0 0;
   color: var(--text-2);
-  transition: color 0.15s;
+  font: 400 clamp(13px, 1.25cqi, 15px)/1.45 var(--font-sans);
 }
-.card:hover .icon {
-  color: var(--accent);
+.card[data-locked] .art { opacity: .4; }
+.card[data-locked] h3 { color: var(--text-2); }
+.card:is(:hover, :focus-visible) { border-color: #9ce85899; background: #141810; }
+.card:is(:hover, :focus-visible) :is(.index, .arrow) { color: var(--primary); }
+.card:is(:hover, :focus-visible) .arrow { transform: translate(2px, -2px); }
+.card:is(:hover, :focus-visible) .art { opacity: 1; transform: scale(1.05); }
+
+.grid[data-list] {
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--line);
 }
-.arrow {
-  color: var(--text-3);
-  transition: color 0.15s, transform 0.15s;
+.grid[data-list] .card {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(12px, 2.4cqi, 30px);
+  padding: 12px 16px;
+  border-width: 0 0 1px;
+  border-radius: 0;
 }
-.card:hover .arrow {
-  color: var(--text);
-  transform: translateX(3px);
+.grid[data-list] :is(.index, .arrow) { position: static; flex-shrink: 0; }
+.grid[data-list] .art { flex-shrink: 0; width: 50px; margin: 0; }
+.grid[data-list] .copy {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(156px, 26%) 1fr;
+  align-items: center;
+  gap: 16px;
 }
-.lock {
-  color: var(--text-3);
+.grid[data-list] h3 { font-size: 18px; }
+.grid[data-list] p { margin: 0; }
+
+@media (max-height: 820px) {
+  .toolbar { padding: 18px 0 12px; }
 }
-.name {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.15;
-  color: var(--text);
+@media (min-width: 1024px) and (max-height: 800px) {
+  .card { padding-block: 10px 12px; }
+  .art { margin-bottom: 5px; }
 }
-.blurb {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-2);
+@container directory (max-width: 700px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .art { width: clamp(85px, 16cqi, 120px); }
 }
-.card[data-locked] .icon,
-.card[data-locked] .name {
-  color: var(--text-3);
+@container directory (max-width: 560px) {
+  .grid { gap: 10px; }
+  .toolbar h2 { font-size: 19px; }
+  .toolbar { padding: 18px 0 12px; gap: 8px; }
+  .views button { width: 42px; height: 40px; }
+  .card { padding: 22px 12px 14px; }
+  .index, .arrow { top: 10px; }
+  .index { left: 11px; font-size: 10px; }
+  .arrow { right: 10px; width: 16px; height: 16px; }
+  .art { width: min(25cqi, 110px); }
+  .copy h3 { font-size: 17px; }
+  .grid[data-list] .copy { grid-template-columns: 1fr; gap: 3px; }
+  .grid[data-list] .card { padding: 14px 10px; }
+  .grid[data-list] .index { display: none; }
 }

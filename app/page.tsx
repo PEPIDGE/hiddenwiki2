@@ -6,7 +6,7 @@ import { SessionReady } from "@/components/hc/session-ready"
 
 export default function RootPage() {
   return (
-    <TorShell siteColor="#00FF41">
+    <TorShell>
       <SessionReady>
         <HiddenWikiPage />
       </SessionReady>

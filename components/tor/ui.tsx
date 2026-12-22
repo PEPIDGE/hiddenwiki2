@@ -1,9 +1,14 @@
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import s from "./ui.module.css"
 
+export function SiteArt({ site, className }: { site: string; className?: string }) {
+  return <span aria-hidden className={`${s.sprite} ${className ?? ""}`} data-site={site} />
+}
+
 export function PageHeader({
+  site,
   title,
   accent = "#00FF41",
   kicker,
@@ -11,6 +16,7 @@ export function PageHeader({
   aside,
 }: {
   title: string
+  site?: string
   accent?: string
   /** Plain-text kickers ("SITE // PAGE") are decorative and not shown; JSX kickers carry content and are. */
   kicker?: ReactNode
@@ -21,7 +27,8 @@ export function PageHeader({
 }) {
   const showKicker = kicker != null && typeof kicker !== "string"
   return (
-    <header className={s.header} style={{ "--accent": accent } as CSSProperties}>
+    <header className={s.header} data-illustrated={site ? "" : undefined} style={{ "--accent": accent } as CSSProperties}>
+      {site && <SiteArt site={site} className={s.art} />}
       {showKicker && <div className={s.kicker}>{kicker}</div>}
       <div className={s.titleRow}>
         <h1 className={s.title}>{title}</h1>
@@ -103,19 +110,20 @@ export function PortalGrid({
   items,
   accent = "#00FF41",
 }: {
-  items: { label: string; href: string; desc?: ReactNode; meta?: ReactNode }[]
+  items: { label: string; href: string; icon?: ReactNode; desc?: ReactNode; meta?: ReactNode }[]
   accent?: string
 }) {
   return (
     <div className={s.portals} style={{ "--accent": accent } as CSSProperties}>
       {items.map((item) => (
         <Link key={item.href} href={item.href} className={s.portal}>
+          {item.icon && <span className={s.portalIcon}>{item.icon}</span>}
           <div className={s.portalTop}>
             <span className={s.portalLabel}>{item.label}</span>
             {item.meta && <span className={s.portalMeta}>{item.meta}</span>}
           </div>
           {item.desc && <div className={s.portalDesc}>{item.desc}</div>}
-          <ArrowRight size={18} className={s.portalArrow} />
+          <ArrowUpRight size={18} className={s.portalArrow} />
         </Link>
       ))}
     </div>

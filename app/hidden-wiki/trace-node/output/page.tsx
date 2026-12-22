@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { getGameState } from "@/lib/game-state"
+import { PALETTE, getGameState } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 const REAL_LAT = "42.6977"
 const REAL_LON = "23.3219"
 
@@ -89,14 +89,14 @@ export default function TraceOutputPage() {
         }}
       >
         <div>
-          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.25em", marginBottom: 4 }}>
+          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.12em", marginBottom: 4 }}>
             STATUS
           </div>
           <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: isComplete ? ACCENT : "#444", fontWeight: 700, letterSpacing: "0.12em" }}>
             {isComplete ? "CASE CLOSED — VERIFIED" : "INVESTIGATION IN PROGRESS"}
           </div>
         </div>
-        <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#5a5a5a", textAlign: "right", lineHeight: 2 }}>
+        <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", textAlign: "right", lineHeight: 2 }}>
           <div>PROGRESS: {gameState.progress}%</div>
           <div>PUZZLES: {gameState.solvedPuzzles.length}</div>
         </div>
@@ -115,11 +115,11 @@ export default function TraceOutputPage() {
                   transition={{ duration: 0.3 }}
                   style={{ padding: "16px", border: `1px solid ${block.color}20`, background: "#030303" }}
                 >
-                  <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: block.color, letterSpacing: "0.2em", marginBottom: 12, borderBottom: `1px solid ${block.color}15`, paddingBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: block.color, letterSpacing: "0.12em", marginBottom: 12, borderBottom: `1px solid ${block.color}15`, paddingBottom: 6 }}>
                     {block.label}
                   </div>
                   {block.lines.map((line, i) => (
-                    <div key={i} style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#999999", lineHeight: 1.9 }}>
+                    <div key={i} style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#999999", lineHeight: 1.9 }}>
                       {line}
                     </div>
                   ))}
@@ -129,7 +129,7 @@ export default function TraceOutputPage() {
                   <motion.div
                     animate={{ opacity: [0.2, 0.6, 0.2] }}
                     transition={{ duration: 1, repeat: Infinity }}
-                    style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#5a5a5a", letterSpacing: "0.2em" }}
+                    style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--text-3)", letterSpacing: "0.12em" }}
                   >
                     LOADING...
                   </motion.div>
@@ -147,10 +147,10 @@ export default function TraceOutputPage() {
         transition={{ delay: 1.4 }}
         style={{ padding: "20px 24px", border: `1px solid ${ACCENT}20`, background: "#020a02" }}
       >
-        <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.25em", marginBottom: 12 }}>
+        <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#3f8f52", letterSpacing: "0.12em", marginBottom: 12 }}>
           ФИНАЛНА СТЪПКА
         </div>
-        <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#909090", lineHeight: 1.8, marginBottom: 16 }}>
+        <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#909090", lineHeight: 1.8, marginBottom: 16 }}>
           Предай координатите и вердикта на официалната страница за верификация.
         </div>
         <a
@@ -161,7 +161,7 @@ export default function TraceOutputPage() {
             display: "inline-block", padding: "12px 28px",
             background: `${ACCENT}10`, border: `1px solid ${ACCENT}40`,
             color: ACCENT, fontFamily: "var(--font-mono)",
-            fontSize: 10, letterSpacing: "0.18em", textDecoration: "none",
+            fontSize: 11, letterSpacing: "0.18em", textDecoration: "none",
             fontWeight: 700,
           }}
           onMouseEnter={(e) => { e.currentTarget.style.background = `${ACCENT}20` }}

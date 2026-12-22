@@ -5,10 +5,10 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, Folder, FolderOpen } from "lucide-react"
-import { getGameState, saveGameState, addClue } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, getGameState, saveGameState, addClue } from "@/lib/game-state"
 import { PageHeader } from "@/components/tor/ui"
 
-const ACCENT = "#FFB000"
+const ACCENT = PALETTE.amber
 
 type DocCategory =
   | "ЛИЧНИ КАРТИ / ПАСПОРТИ"
@@ -450,7 +450,7 @@ function FolderCard({ folder, onOpen }: { folder: DocFolder; onOpen: () => void 
         </div>
 
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.12em", marginBottom: 6, fontWeight: 700 }}>
+          <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: ACCENT, letterSpacing: "0.12em", marginBottom: 6, fontWeight: 700 }}>
             [{CATEGORY_ICONS[folder.category]}] · {folder.docs.length} ФАЙЛА
           </div>
           <div style={{ fontSize: 13, fontFamily: "var(--font-mono)", color: hovered ? "#ffffff" : "#e2e2e2", letterSpacing: "0.04em", lineHeight: 1.45, overflowWrap: "anywhere", fontWeight: 600 }}>
@@ -465,10 +465,10 @@ function FolderCard({ folder, onOpen }: { folder: DocFolder; onOpen: () => void 
 
           return (
             <div key={doc.id} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-              <span style={{ width: 32, flexShrink: 0, fontSize: 10, fontFamily: "var(--font-mono)", color: extColor, letterSpacing: "0.06em", fontWeight: 700 }}>
+              <span style={{ width: 32, flexShrink: 0, fontSize: 11, fontFamily: "var(--font-mono)", color: extColor, letterSpacing: "0.06em", fontWeight: 700 }}>
                 {doc.ext}
               </span>
-              <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {doc.name}
               </span>
             </div>
@@ -485,15 +485,11 @@ const CAT_BY_SLUG = new Map(DOC_FOLDERS.map((f) => [f.id, f.category]))
 function LeaksDocsInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [expanded, setExpanded] = useState<string | null>(null)
 
   const catSlug = searchParams.get("cat")
   const openFolder = catSlug ? CAT_BY_SLUG.get(catSlug) ?? null : null
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   // reset expanded doc whenever the category changes
   useEffect(() => { setExpanded(null) }, [catSlug])
@@ -511,7 +507,6 @@ function LeaksDocsInner() {
       status: "unverified",
     })
     saveGameState(updated)
-    setSavedClues((p) => [...p, id])
   }
 
   const activeFolder = DOC_FOLDERS.find((folder) => folder.category === openFolder) ?? null
@@ -627,13 +622,13 @@ function LeaksDocsInner() {
                         background: `${extColor}14`, border: `1px solid ${extColor}44`,
                         display: "flex", alignItems: "center", justifyContent: "center", marginTop: 2,
                       }}>
-                        <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: extColor, letterSpacing: "0.04em", fontWeight: 700 }}>{doc.ext}</span>
+                        <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: extColor, letterSpacing: "0.04em", fontWeight: 700 }}>{doc.ext}</span>
                       </div>
 
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{doc.id}</span>
-                          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#c0c0c0", background: "#161616", padding: "2px 7px", border: "1px solid #2a2a2a", letterSpacing: "0.04em" }}>
+                          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.1em" }}>{doc.id}</span>
+                          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#c0c0c0", background: "#161616", padding: "2px 7px", border: "1px solid #2a2a2a", letterSpacing: "0.04em" }}>
                             {doc.date} · {doc.size}
                           </span>
                         </div>
@@ -641,11 +636,11 @@ function LeaksDocsInner() {
                           {doc.name}
                         </div>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center" }}>
-                          <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#8a8a8a" }}>
+                          <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#8a8a8a" }}>
                             src: <span style={{ color: "#b0b0b0" }}>{doc.source}</span>
                           </span>
                           {doc.tags.map((t) => (
-                            <span key={t} style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", padding: "1px 6px", border: "1px solid #2a2a2a" }}>#{t}</span>
+                            <span key={t} style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", padding: "1px 6px", border: "1px solid #2a2a2a" }}>#{t}</span>
                           ))}
                         </div>
                       </div>
@@ -677,7 +672,7 @@ function LeaksDocsInner() {
                             {isSaved ? "✓ ЗАПАЗЕНО" : "ЗАПАЗИ СЛЕДА"}
                           </button>
                           {isSaved && (
-                            <span style={{ fontSize: 10, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.06em" }}>
+                            <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "#9a9a9a", letterSpacing: "0.06em" }}>
                               достоверност: ниска · статус: непотвърдено
                             </span>
                           )}
@@ -692,7 +687,7 @@ function LeaksDocsInner() {
         )}
       </AnimatePresence>
 
-      <div style={{ marginTop: 20, paddingTop: 10, borderTop: "1px solid #1a1a1a", fontSize: 10, fontFamily: "var(--font-mono)", color: "#8a8a8a", letterSpacing: "0.08em" }}>
+      <div style={{ marginTop: 20, paddingTop: 10, borderTop: "1px solid #1a1a1a", fontSize: 11, fontFamily: "var(--font-mono)", color: "#8a8a8a", letterSpacing: "0.08em" }}>
         {activeFolder ? (
           <>ПОКАЗАНИ {visibleDocs.length} / {DOCS.length} ДОКУМЕНТА</>
         ) : (

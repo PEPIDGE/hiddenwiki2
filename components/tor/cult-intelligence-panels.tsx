@@ -10,10 +10,10 @@ import {
   type CultChatMember,
   type CultChatMessage,
 } from "@/lib/cult-chats"
-import { addClue, getGameState, saveGameState } from "@/lib/game-state"
+import { PALETTE, useSavedClueIds, addClue, getGameState, saveGameState } from "@/lib/game-state"
 import { SIDE_OPERATORS } from "@/lib/cult-members"
 
-const ACCENT = "#00FF41"
+const ACCENT = PALETTE.green
 const BROTHERHOOD_SLUG = "bratstvoto-na-tretoto-probuzhdane"
 
 // Main-case operators — shown only on the Brotherhood dossier.
@@ -156,12 +156,8 @@ interface CultChatSystemPanelProps extends CultPanelProps {
 
 export function CultOperatorsPanel({ cultName, sourceRoute, cultSlug }: CultChatSystemPanelProps) {
   const [selected, setSelected] = useState<string | null>(null)
-  const [saved, setSaved] = useState<string[]>([])
+  const saved = useSavedClueIds()
   const { rows: OPERATORS, clueKey } = operatorsFor(cultSlug, cultName)
-
-  useEffect(() => {
-    setSaved(getGameState().clues.map((c) => c.id))
-  }, [])
 
   const handleSave = (op: OperatorRow) => {
     const id = clueKey(op.id)
@@ -175,7 +171,6 @@ export function CultOperatorsPanel({ cultName, sourceRoute, cultSlug }: CultChat
       confidence: op.anomaly ? 4 : 3,
       status: "unverified",
     }))
-    setSaved((prev) => [...prev, id])
   }
 
   return (
@@ -270,12 +265,8 @@ export function CultChatSystemPanel({ cultName, sourceRoute, cultSlug }: CultCha
   const [password, setPassword] = useState("")
   const [loginError, setLoginError] = useState("")
   const [loggedIn, setLoggedIn] = useState<CultChatMember | null>(null)
-  const [savedClues, setSavedClues] = useState<string[]>([])
+  const savedClues = useSavedClueIds()
   const [activeConversationId, setActiveConversationId] = useState(archive.conversations[0]?.id ?? "")
-
-  useEffect(() => {
-    setSavedClues(getGameState().clues.map((c) => c.id))
-  }, [])
 
   useEffect(() => {
     setActiveConversationId(archive.conversations[0]?.id ?? "")
@@ -313,7 +304,6 @@ export function CultChatSystemPanel({ cultName, sourceRoute, cultSlug }: CultCha
       confidence: msg.highlighted ? 5 : conversation.kind === "group" ? 4 : 3,
       status: "unverified",
     }))
-    setSavedClues((prev) => [...prev, id])
   }
 
   const visibleConversations = loggedIn
